@@ -1,5 +1,7 @@
 # Giochi per la compagnia
 
+**[Gioca](https://giochicompagnia.pages.dev)**
+
 Siete insieme e volete giocare: il sito distribuisce i ruoli, tiene il tempo e conta i voti. Niente account.
 
 **Giocabili adesso:** Killer, Lupi e contadini, Impostore, Il mimetico, La bomba, Non ho mai, Chi è più probabile che, Minoranza. Gli altri 48 sono descritti in [docs/SPECIFICA.md](docs/SPECIFICA.md).
