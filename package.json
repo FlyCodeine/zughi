@@ -1,0 +1,33 @@
+{
+  "name": "giochicompagnia",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite build && wrangler dev",
+    "build": "tsc --noEmit && tsc --noEmit -p worker && vite build",
+    "test": "vitest run",
+    "e2e": "for p in minoranza impostore conduzione lupi; do node tests/e2e.mjs $p & pids=\"$pids $!\"; done; for x in $pids; do wait $x || exit 1; done",
+    "deploy": "npm run build && wrangler deploy"
+  },
+  "dependencies": {
+    "@fontsource-variable/fredoka": "^5.3.1",
+    "@fontsource-variable/nunito": "^5.3.1",
+    "qrcode": "^1.5.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261217.1",
+    "@types/qrcode": "^1.5.6",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/ws": "^8.18.2",
+    "@vitejs/plugin-react": "^6.4.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.177.0",
+    "ws": "^8.23.4"
+  }
+}
