@@ -36,6 +36,8 @@ export type View = {
   ended?: boolean;
   /** Partita lunga con il telefono in tasca: lo schermo può spegnersi. */
   rest?: boolean;
+  /** Frase che il telefono di chi conduce legge ad alta voce. Solo cose che tutti possono sentire. */
+  voice?: string;
 };
 
 export type Result = {
@@ -105,6 +107,7 @@ export interface Game {
   act(g: G, who: Who, a: Act, ctx: Ctx): void;
   expire(g: G, ctx: Ctx): void;
   view(g: G, who: Who, ctx: Pick<Ctx, "now">): Partial<View> & { blocks: Block[]; title: string };
+  voice?(g: G): string | undefined;
   voted?(g: G, winner: string | null, ctx: Ctx): void;
   /** Se manca, l'uscita definitiva di un giocatore annulla la partita. */
   leave?(g: G, id: string, ctx: Ctx): void;

@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState, type MutableRefObject } from "react";
 import type { Act, Block, View } from "../core/types";
-import { boomSound, keepAwake, signal, tickSound, unlockAudio, vibraPref } from "../device/device";
+import { boomSound, hush, keepAwake, signal, speak, tickSound, unlockAudio, vibraPref } from "../device/device";
 import { Icon } from "./Art";
 
 export type OnAct = (a: Act) => void;
@@ -140,6 +140,7 @@ export function Stage({ view, onAct, offset = still, error }: { view: View; onAc
   useEffect(() => { head.current?.focus({ preventScroll: true }); window.scrollTo(0, 0); }, [view.phaseId]);
   useEffect(() => (view.rest ? undefined : keepAwake()), [view.rest]);
   useEffect(() => { signal(view.cue, { now: Date.now() + offset.current, visible: document.visibilityState === "visible", enabled: vibraPref.get() }); }, [view.cue?.id, view.phaseId]);
+  useEffect(() => { if (view.voice) speak(view.voice); return hush; }, [view.phaseId, view.voice]);
   useEffect(() => {
     if (view.sound === "boom") boomSound();
     if (view.sound !== "tick") return;

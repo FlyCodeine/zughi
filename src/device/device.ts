@@ -45,6 +45,19 @@ function blip(freq: number, len: number, vol: number, type: OscillatorType = "sq
   o.start();
   o.stop(audio.currentTime + len);
 }
+export const canSpeak = () => typeof speechSynthesis !== "undefined";
+/** Legge una frase in italiano. La prima volta deve partire da un tocco, altrimenti l'iPhone la blocca. */
+export function speak(text: string) {
+  if (!canSpeak()) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text), it = speechSynthesis.getVoices().find((v) => v.lang.toLowerCase().startsWith("it"));
+  u.lang = "it-IT";
+  if (it) u.voice = it;
+  u.rate = 0.95;
+  speechSynthesis.speak(u);
+}
+export const hush = () => { if (canSpeak()) speechSynthesis.cancel(); };
+
 export const tickSound = () => blip(900, 0.05, 0.15);
 export function boomSound() {
   if (audio) {

@@ -24,10 +24,10 @@ export function Home({ plan, setPlan, go }: { plan: Plan; setPlan: (p: Plan) => 
     const s = (m: typeof a) => (why(m.id) ? 1000 : 0) + (longest(m.time) > mins ? 200 : 0) + (n > GAMES[m.id].max ? 100 : 0) + Math.min(99, Math.abs(m.ideal - n));
     return s(a) - s(b) || a.id.localeCompare(b.id);
   });
-  const create = async (gid?: string) => {
+  const create = async () => {
     setBusy(true);
     setErr("");
-    try { go(`/t/${await createRoom()}`, gid); }
+    try { go(`/t/${await createRoom()}`); }
     catch { setErr("Non riesco a creare il tavolo. Controlla la connessione e riprova."); setBusy(false); }
   };
   const split = (id: string) => { const g = GAMES[id]; return n > g.max ? tavoli(n, g.min, META[id].ideal, g.max) : []; };
@@ -68,13 +68,13 @@ export function Home({ plan, setPlan, go }: { plan: Plan; setPlan: (p: Plan) => 
         </section>
       )}
 
-      <h2>{one ? "Da giocare passandovi il telefono" : "Da giocare adesso"}</h2>
+      <div><h2>{one ? "Da giocare passandovi il telefono" : "Da giocare adesso"}</h2><p className="hint">Tocca una carta per leggere come si gioca.</p></div>
       <div className="deck">
         {games.map((m) => {
           const t = split(m.id);
           return (
             <div key={m.id}>
-              <GameCard m={m} why={why(m.id)} onClick={() => (one ? go(`/g/${m.id}`) : create(m.id))} />
+              <GameCard m={m} why={why(m.id)} onClick={() => go(`/g/${m.id}`)} />
               {!why(m.id) && t.length > 0 && <p className="split">{t.length} tavoli da {[...new Set(t)].join(" o ")}</p>}
             </div>
           );

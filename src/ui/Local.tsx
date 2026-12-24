@@ -4,12 +4,12 @@ import { cleanName } from "../core/table";
 import { unlockAudio } from "../device/device";
 import { Icon } from "./Art";
 import { Cover, Stage } from "./Play";
-import { META, Options, Rules } from "./Setup";
+import { META, Options } from "./Setup";
 import { useLocal } from "./useLocal";
 
 const saved = (): string[] => { try { return JSON.parse(localStorage.getItem("nomi") ?? "[]"); } catch { return []; } };
 
-export function LocalSetup({ gid, n, home }: { gid: string; n: number; home: () => void }) {
+export function LocalSetup({ gid, n, home, back }: { gid: string; n: number; home: () => void; back: () => void }) {
   const g = GAMES[gid], crowd = gid === "G23" || gid === "G24"; // Qui basta quante persone siete.
   const count = Math.min(Math.max(n, g.min), g.max);
   const [names, setNames] = useState(() => Array.from({ length: count }, (_, i) => saved()[i] ?? ""));
@@ -25,9 +25,8 @@ export function LocalSetup({ gid, n, home }: { gid: string; n: number; home: () 
   };
   return (
     <main className="stage setup">
-      <nav><button className="btn quiet" onClick={home}><Icon name="back" />Giochi</button></nav>
+      <nav><button className="btn quiet" onClick={back}><Icon name="back" />Come si gioca</button></nav>
       <header><h1>{META[gid].title}</h1></header>
-      <Rules gid={gid} />
       <Options gid={gid} n={names.length} one value={opts} onChange={setOpts} />
       {!crowd && (
         <fieldset className="names">

@@ -11,6 +11,8 @@ export type Seat = { id: string; name: string; online: boolean; offAt?: number; 
 export type Table = {
   code: string; one: boolean; seats: Seat[]; host: string; locked: boolean;
   gid: string | null; opts: Record<string, string>; g: G | null;
+  /** Gioco scelto da chi conduce, prima di cominciare. */
+  pick?: string;
   scores: Record<string, number>; rounds: number; seen: Record<string, string[]>;
   paused: number | null; note?: string; nextId: number;
 };
@@ -18,7 +20,7 @@ export type Table = {
 export type SeatInfo = { id: string; name: string; online: boolean; playing: boolean; score: number };
 export type Shown = {
   code: string; you: string; host: string; locked: boolean; paused: boolean;
-  seats: SeatInfo[]; gid: string | null; opts: Record<string, string>; rounds: number; note?: string; view: View | null;
+  seats: SeatInfo[]; gid: string | null; pick: string | null; opts: Record<string, string>; rounds: number; note?: string; view: View | null;
 };
 
 const CARDS = [...(deck as any[]), ...(extra as any[]), ...seconda];
@@ -117,7 +119,7 @@ export function startGame(t: Table, gid: string, rawOpts: unknown, ctx: Ctx) {
     opts: cleanOpts(gid, rawOpts, seats.length, t.one), acks: [], d: {},
   };
   game.start(g, ctx);
-  Object.assign(t, { gid, opts: g.opts, g, paused: null, note: undefined });
+  Object.assign(t, { gid, pick: gid, opts: g.opts, g, paused: null, note: undefined });
 }
 
 function settle(t: Table) {
@@ -188,10 +190,11 @@ export function viewFor(t: Table, id: string, now: number): View | null {
   if (t.paused !== null) return { ...base, deadline: null, title: "In pausa", blocks: [{ t: "text", text: "La partita è in pausa.", size: "xl" }] };
   if (g.phase === "END") {
     const cue = g.id === "G02" && g.players.includes(id) ? { id: base.phaseId, kind: "DAWN" as const, expiresAt: g.opensAt + 3000 } : undefined;
-    return { ...base, title: "Fine", blocks: endBlocks(t, ref), ended: true, cue };
+    return { ...base, title: "Fine", blocks: endBlocks(t, ref), ended: true, cue, voice: ref ? GAMES[g.id].voice?.(g) : undefined };
   }
   const v = GAMES[g.id].view(g, { id, ref }, { now });
   const out: View = { ...base, ...v };
+  if (ref) out.voice = GAMES[g.id].voice?.(g);
   // Il timer della bomba è un segreto anche per l'interfaccia.
   if (g.phase === "LIVE") out.deadline = null;
   if (!t.one && !g.players.includes(id)) {
@@ -203,7 +206,7 @@ export function viewFor(t: Table, id: string, now: number): View | null {
 
 export function show(t: Table, id: string, now: number): Shown {
   return {
-    code: t.code, you: id, host: t.host, locked: t.locked, paused: t.paused !== null, gid: t.gid, opts: t.opts, rounds: t.rounds, note: t.note,
+    code: t.code, you: id, host: t.host, locked: t.locked, paused: t.paused !== null, gid: t.gid, pick: t.pick ?? t.gid, opts: t.opts, rounds: t.rounds, note: t.note,
     seats: t.seats.map((s) => ({ id: s.id, name: s.name, online: s.online, playing: !!t.g?.players.includes(s.id), score: t.scores[s.id] ?? 0 })),
     view: viewFor(t, id, now),
   };

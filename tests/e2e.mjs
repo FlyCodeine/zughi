@@ -116,7 +116,7 @@ async conduzione() {
 },
 async lupi() {
   const { P: vil } = await room(7), h = vil[0];
-  h.send({ t: "start", gid: "G02" });
+  h.send({ t: "start", gid: "G02", opts: { cue: "private" } });
   await until(() => vil.every((p) => p.s.view), "Lupi");
   vil.forEach((p) => p.act({ k: "ack" }));
   let cues = 0, nights = 0;
@@ -195,7 +195,7 @@ async seconda() {
   };
   const scambi = async () => {
     const { P } = await room(6), h = P[0];
-    await start(P, "G08");
+    await start(P, "G08", { cue: "private" });
     P.forEach((p) => p.act({ k: "ack" }));
     let last = "", n = 0;
     const t0 = Date.now(), seen = [];

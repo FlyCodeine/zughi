@@ -1,5 +1,5 @@
 import type { Block, Ctx, Cue, G, Game, Opt, View, Who } from "../types";
-import { ack, deal, dealView, end, go, leaders, nm, no, opts, pick, ref, say, shuffle, startVote, voteAct, voteClose, votePhase, voteView } from "../kit";
+import { ack, asleep, call, deal, dealView, end, go, leaders, nightOption, nm, no, opts, pick, ref, say, shuffle, spoken, startVote, voteAct, voteClose, votePhase, voteView } from "../kit";
 
 const ROLE = {
   lupo: { title: "Lupo", body: "Ogni notte scegli una vittima con il branco. Di giorno fai finta di niente." },
@@ -46,7 +46,22 @@ const nightSlots = (g: G) => [
   ...(has(g, "medium") ? ["MEDIUM"] : []),
   ...(has(g, "cacciatore") ? ["HUNT"] : []),
 ];
-const SECS: Record<string, number> = { REC: 15, SEER0: 20, GUARD: 15, WOLF: 25, WITCH: 20, SEER: 15, MEDIUM: 10, HUNT: 20 };
+const SECS: Record<string, number> = { REC: 15, MAS: 15, SEER0: 20, GUARD: 15, WOLF: 25, WITCH: 20, SEER: 15, MEDIUM: 10, HUNT: 20 };
+/** Con la voce serve il tempo di ascoltare la chiamata. */
+const secs = (g: G, p: string) => SECS[p] + (spoken(g) ? 6 : 0);
+/** Ad alta voce lupi e massoni non possono aprire gli occhi insieme. */
+const firstNight = (g: G) => ["REC", ...(spoken(g) && has(g, "massone") ? ["MAS"] : []), "SEER0"];
+const LINES: Record<string, [string, string]> = {
+  REC: ["Lupi, aprite gli occhi e riconoscetevi.", "Lupi, chiudete gli occhi."],
+  MAS: ["Massoni, aprite gli occhi e riconoscetevi.", "Massoni, chiudete gli occhi."],
+  SEER0: ["Veggente, apri gli occhi. Scegli sul telefono chi controllare.", "Veggente, chiudi gli occhi."],
+  GUARD: ["Guardia, apri gli occhi. Scegli sul telefono chi proteggere.", "Guardia, chiudi gli occhi."],
+  WOLF: ["Lupi, aprite gli occhi. Scegliete sul telefono chi sbranare, senza parlare.", "Lupi, chiudete gli occhi."],
+  WITCH: ["Strega, apri gli occhi. Decidi sul telefono se usare una pozione.", "Strega, chiudi gli occhi."],
+  SEER: ["Veggente, apri gli occhi. Scegli sul telefono chi controllare.", "Veggente, chiudi gli occhi."],
+  MEDIUM: ["Medium, apri gli occhi e guarda il telefono.", "Medium, chiudi gli occhi."],
+  HUNT: ["Cacciatore, apri gli occhi. Se sei stato colpito, il telefono ti fa scegliere.", "Cacciatore, chiudi gli occhi."],
+};
 const isNight = (p: string) => p in SECS || p === "DOWN" || p === "DUSK";
 
 function winner(g: G): "village" | "wolves" | "none" | null {
@@ -95,7 +110,7 @@ function startNight(g: G, ctx: Ctx) {
   }
   D.diedThisCycle = false;
   Object.assign(D, { night: D.night + 1, dusk: [...D.alive], dead: [], guard: null, bites: {}, bite: null, save: false, poison: null, done: [], sees: {}, shooter: null, shot: null, slots: nightSlots(g) });
-  go(g, "DUSK", 5, ctx);
+  go(g, "DUSK", spoken(g) ? 8 : 5, ctx);
 }
 
 function resolveNight(g: G) {
@@ -135,7 +150,7 @@ function nextSlot(g: G, ctx: Ctx) {
     D.after = "DAY";
     if (!next) return dawn(g, ctx);
   }
-  go(g, next, SECS[next], ctx);
+  go(g, next, secs(g, next), ctx);
 }
 
 /** Azione disponibile per un posto nella finestra corrente. */
@@ -146,7 +161,8 @@ function task(g: G, p: string): Block[] | null {
     return D.shooter === p && !D.done.includes(p) && D.alive.length
       ? [say("Sei stato eliminato. Puoi colpire qualcuno.", "lg"), { t: "choose", k: "do", options: opts(g, D.alive), confirm: "Colpisci", pass: "none" }] : null;
   if (!D.dusk.includes(p)) return null;
-  if (g.phase === "REC") {
+  if (g.phase === "REC" || g.phase === "MAS") {
+    if (spoken(g) && r !== (g.phase === "REC" ? "lupo" : "massone")) return null;
     const mates = r === "lupo" || r === "massone" ? who(g, r).filter((x) => x !== p) : null;
     return mates ? [{ t: "card", title: r === "lupo" ? (mates.length ? "Il tuo branco" : "Sei l'unico lupo") : "L'altro massone", list: mates.map((x) => nm(g, x)) }] : null;
   }
@@ -177,8 +193,8 @@ function task(g: G, p: string): Block[] | null {
 export const g02: Game = {
   id: "G02", modes: { one: false, many: true }, min: 6, max: 24,
   how: [
-    "Il sito fa da narratore. Di notte tenete il telefono in mano e guardate solo il vostro schermo.",
-    "Se il telefono supporta la vibrazione, un impulso ti avvisa quando tocca a te.",
+    "Di notte chiudete tutti gli occhi. Il telefono di chi conduce fa da narratore e chiama i ruoli ad alta voce.",
+    "Quando senti il tuo ruolo apri gli occhi, scegli sul tuo telefono e richiudili.",
     "All'alba si scopre chi è stato sbranato. Si discute, poi si vota chi mandare al rogo.",
     "Il villaggio vince eliminando tutti i lupi. I lupi vincono quando sono almeno quanti gli altri.",
     "Chi è fuori resta muto fino alla fine. I ruoli si scoprono solo al termine.",
@@ -186,9 +202,20 @@ export const g02: Game = {
   options: [
     { id: "wolves", label: "Lupi", choices: [{ v: "auto", label: "Consigliati" }, ...["1", "2", "3", "4", "5", "6"].map((v) => ({ v, label: v }))], def: "auto" },
     { id: "powers", label: "Poteri del villaggio", choices: [{ v: "preset", label: "Consigliati" }, { v: "min", label: "Solo il veggente" }], def: "preset" },
-    { id: "cue", label: "Richiamo notturno", help: "Discreto: vibrano tutti a ogni fase, così il rumore non tradisce nessuno.", choices: [{ v: "private", label: "Privato" }, { v: "quiet", label: "Discreto" }], def: "private" },
+    nightOption,
     { id: "spy", label: "Chi è fuori vede i ruoli", choices: [{ v: "no", label: "No" }, { v: "si", label: "Sì" }], def: "no" },
   ],
+  voice(g) {
+    const D = d(g);
+    if (!spoken(g)) return;
+    const out = D.dead?.length ? `Stanotte è uscito: ${D.dead.map((p) => nm(g, p)).join(" e ")}.` : D.night ? "Stanotte non è morto nessuno." : "La prima notte è passata tranquilla.";
+    const slots = D.night === 0 ? firstNight(g) : D.slots, i = slots.indexOf(g.phase);
+    if (g.phase === "END") return `Aprite tutti gli occhi. La partita è finita. ${g.result!.title}.`;
+    if (g.phase === "DOWN" || g.phase === "DUSK") return "Scende la notte. Chiudete tutti gli occhi, e tenete il telefono in mano.";
+    if (g.phase === "HUNT" && D.after === "NIGHT") return "Prima della notte, guardate tutti il vostro telefono.";
+    if (g.phase === "DAWN") return `${call(LINES, slots.at(-1))} ... È giorno. Aprite tutti gli occhi. ${out}`;
+    if (i >= 0) return call(LINES, slots[i - 1], g.phase);
+  },
   start(g, ctx) {
     const deck = preset(g.players.length, g.opts.wolves, g.opts.powers);
     const p = shuffle(g.players, ctx);
@@ -204,7 +231,7 @@ export const g02: Game = {
     if (votePhase(g)) return voteAct(g, w, a, ctx, (x) => this.voted!(g, x, ctx));
     if (g.phase === "DEAL") {
       if (a.k !== "ack") no();
-      if (ack(g, w)) go(g, "DOWN", 5, ctx);
+      if (ack(g, w)) go(g, "DOWN", spoken(g) ? 8 : 5, ctx);
       return;
     }
     if (g.phase === "DAY") {
@@ -244,8 +271,9 @@ export const g02: Game = {
     const D = d(g);
     if (votePhase(g)) return voteClose(g, ctx, (x) => this.voted!(g, x, ctx));
     switch (g.phase) {
-      case "DOWN": return go(g, "REC", SECS.REC, ctx);
-      case "REC": D.done = []; return go(g, "SEER0", SECS.SEER0, ctx);
+      case "DOWN": return go(g, "REC", secs(g, "REC"), ctx);
+      case "REC":
+      case "MAS": { D.done = []; const f = firstNight(g), n = f[f.indexOf(g.phase) + 1]; return go(g, n, secs(g, n), ctx); }
       case "SEER0": D.sees = {}; D.dead = []; return go(g, "DAWN", 8, ctx);
       case "DAWN": D.ready = []; return go(g, "DAY", g.players.length >= 12 ? 300 : 180, ctx);
       case "DAY": return startVote(g, ctx, D.alive, D.alive, "Chi mandate al rogo?");
@@ -281,23 +309,23 @@ export const g02: Game = {
     const rolesCard: Block[] = g.opts.spy === "si" ? [{ t: "list", title: "I ruoli", items: g.players.map((p) => ({ name: nm(g, p), note: ROLE[D.roles[p]].title })) }] : [];
 
     if (isNight(g.phase)) {
-      const slots = D.night === 0 ? ["REC", "SEER0"] : D.slots;
+      const slots = D.night === 0 ? firstNight(g) : D.slots;
       const i = slots.indexOf(g.phase);
       const rogo = g.phase === "HUNT" && D.after === "NIGHT";
       const title = rogo ? "Dopo il rogo" : i < 0 ? "Scende la notte" : `Notte, fase ${i + 1} di ${slots.length}`;
       const tone: View["tone"] = night ? "night" : "day";
       if (!seat || dead) return { title, tone, blocks: [say(seat ? "Sei fuori. Resta in silenzio." : "Il villaggio dorme.", "lg")], cover: dead && rolesCard.length ? { label: "Vedi i ruoli", blocks: rolesCard, hold: false } : undefined };
-      if (i < 0 && !rogo) return { title, tone, cue: mk("NIGHT"), blocks: [say("Abbassa lo sguardo.", "xl"), say("Tieni il telefono in mano e guarda solo il tuo schermo.")] };
+      if (i < 0 && !rogo) return { title, tone, cue: mk("NIGHT"), blocks: [...(spoken(g) ? [say("Chiudi gli occhi.", "xl"), say("Tieni il telefono in mano. Aprili solo quando la voce chiama il tuo ruolo.")] : [say("Abbassa lo sguardo.", "xl"), say("Tieni il telefono in mano e guarda solo il tuo schermo.")])] };
       const t = task(g, w.id);
       const active = !!t && !D.sees[w.id];
       const quiet = g.opts.cue === "quiet";
       return {
         title, tone,
-        blocks: [say(rogo ? "Un momento prima della notte." : "Silenzio. Controlla il tuo pannello.", "lg")],
-        cue: active || quiet ? mk("TURN") : undefined,
+        blocks: [say(rogo ? "Un momento prima della notte." : spoken(g) ? "Occhi chiusi, finché non ti chiamano." : "Silenzio. Controlla il tuo pannello.", "lg")],
+        cue: !spoken(g) && (active || quiet) ? mk("TURN") : undefined,
         cover: {
           label: "Apri il pannello", hold: false,
-          blocks: t ?? [say("Non tocca a te. Tieni il telefono in mano."), { t: "choose", k: "", prompt: "Chi sospetti?", options: opts(g, D.dusk.filter((x) => x !== w.id)), confirm: "Conferma", decoy: true }],
+          blocks: t ?? (rogo ? [say("Non tocca a te.")] : asleep(g, w, D.dusk)),
         },
       };
     }

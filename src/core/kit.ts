@@ -1,4 +1,4 @@
-import { Err, type Act, type Block, type Ctx, type G, type Opt, type Result, type Who } from "./types";
+import { Err, type Act, type Block, type Ctx, type G, type Opt, type OptionDef, type Result, type Who } from "./types";
 
 export const no = (message = "Azione non disponibile adesso", code = "NOT_ALLOWED"): never => {
   throw new Err(code, message);
@@ -180,6 +180,18 @@ export const ref = (w: Who, label: string, k = "next"): Block[] =>
 export const say = (text: string, size?: "xl" | "lg" | "sm", tone?: "ok" | "bad" | "warn"): Block => ({ t: "text", text, size, tone });
 
 /** Nuova schermata senza toccare il tempo: un doppio tocco non vale due volte. */
+/** Come si passa la notte nei giochi con ruoli che agiscono al buio. */
+export const nightOption: OptionDef = {
+  id: "cue", label: "La notte", help: "Con la voce tenete tutti gli occhi chiusi: il telefono di chi conduce chiama i ruoli. In silenzio restate con gli occhi sul vostro schermo.",
+  choices: [{ v: "voice", label: "Occhi chiusi, con la voce" }, { v: "quiet", label: "In silenzio" }, { v: "private", label: "In silenzio, vibra solo chi agisce" }], def: "voice",
+};
+export const spoken = (g: G) => g.opts.cue === "voice";
+/** Chiude il ruolo precedente e chiama il successivo. */
+export const call = (lines: Record<string, [string, string]>, prev: string | undefined, now?: string) => [prev && lines[prev]?.[1], now && lines[now]?.[0]].filter(Boolean).join(" ... ");
+export const asleep = (g: G, w: { id: string }, list: string[]): Block[] => spoken(g)
+  ? [{ t: "text", text: "Non tocca a te. Richiudi gli occhi.", size: "lg" }]
+  : [{ t: "text", text: "Non tocca a te. Tieni il telefono in mano." }, { t: "choose", k: "", prompt: "Chi sospetti?", options: opts(g, list.filter((x) => x !== w.id)), confirm: "Conferma", decoy: true }];
+
 export const bump = (g: G) => { g.pn++; };
 
 /** Uguali a meno di articoli, accenti, maiuscole e di un errore di battitura nelle parole lunghe. */

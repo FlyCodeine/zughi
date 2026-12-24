@@ -5,6 +5,7 @@ import { preset } from "../src/core/games/g02";
 import { parseClue } from "../src/core/games/g03";
 import { tavoli } from "../src/core/tables";
 import * as T from "../src/core/table";
+import { GUIDE } from "../src/content/guide";
 import { GAMES, play, seeded, table } from "./bot";
 
 describe("ogni gioco arriva alla fine", () => {
@@ -23,6 +24,49 @@ describe("ogni gioco arriva alla fine", () => {
           }
       }, 120_000);
     }
+});
+
+describe("spiegazioni", () => {
+  it("ogni gioco giocabile ha una spiegazione completa", () => {
+    for (const id of Object.keys(GAMES)) {
+      const x = GUIDE[id];
+      expect(x, id).toBeTruthy();
+      expect(x.steps.length, id).toBeGreaterThanOrEqual(5);
+      for (const s of [x.idea, x.best, x.need, x.example, ...x.steps, ...x.tips]) expect(s.trim(), id).toMatch(/[.?!»]$/);
+      expect(new Set(x.win.map((w) => w.who)).size).toBe(x.win.length);
+    }
+  });
+});
+
+describe("voce narrante", () => {
+  it("parla solo il telefono di chi conduce e non dice mai chi ha un ruolo", () => {
+    for (const [gid, n] of [["G02", 12], ["G02", 20], ["G08", 8]] as const) for (let s = 0; s < 15; s++) {
+      const t = table(n), said: string[] = [];
+      play(t, gid, {}, s, 1, (t, now) => {
+        const g = t.g!, v = T.viewFor(t, t.host, now)!;
+        for (const p of g.players) if (p !== t.host) expect(T.viewFor(t, p, now)!.voice).toBeUndefined();
+        if (v.voice && said.at(-1) !== v.voice) said.push(v.voice);
+        if (v.tone !== "night") return;
+        expect(v.voice).toBeTruthy();
+        expect(v.voice).not.toMatch(/Gio\d/);
+      });
+      expect(said[0]).toMatch(/Chiudete tutti gli occhi/);
+      expect(said.some((x) => /Aprite tutti gli occhi/.test(x))).toBe(true);
+    }
+  });
+  it("lupi e massoni non aprono gli occhi insieme, e chi non è chiamato non ha nulla da toccare", () => {
+    play(table(20), "G02", {}, 4, 0, (t, now) => {
+      const g = t.g!;
+      if (!["REC", "MAS", "WOLF"].includes(g.phase)) return;
+      for (const p of g.d.dusk) {
+        const role = g.d.roles[p], panel = JSON.stringify(T.viewFor(t, p, now)!.cover!.blocks);
+        if (role !== (g.phase === "MAS" ? "massone" : "lupo")) expect(panel).toBe(JSON.stringify([{ t: "text", text: "Non tocca a te. Richiudi gli occhi.", size: "lg" }]));
+      }
+    });
+  });
+  it("in modalità silenziosa nessuno parla", () => {
+    play(table(8), "G02", { cue: "quiet" }, 2, 0, (t, now) => expect(T.viewFor(t, t.host, now)!.voice).toBeUndefined());
+  });
 });
 
 describe("segreti", () => {

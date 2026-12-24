@@ -1,4 +1,5 @@
 import { DurableObject } from "cloudflare:workers";
+import { GAMES } from "../src/core/games";
 import * as T from "../src/core/table";
 import { Err, type Act } from "../src/core/types";
 
@@ -7,7 +8,7 @@ type Saved = { table: T.Table; tokens: Record<string, string>; active: number };
 type Msg =
   | { t: "hello"; name?: string; token?: string } | { t: "act"; phase: string; a: Act; n?: number }
   | { t: "start"; gid: string; opts?: Record<string, string> } | { t: "again" } | { t: "lobby" } | { t: "pause" } | { t: "resume" }
-  | { t: "kick"; id: string } | { t: "host"; id: string } | { t: "lock"; v: boolean } | { t: "watch"; v: boolean } | { t: "leave" } | { t: "sync" };
+  | { t: "kick"; id: string } | { t: "host"; id: string } | { t: "lock"; v: boolean } | { t: "pick"; gid: string } | { t: "watch"; v: boolean } | { t: "leave" } | { t: "sync" };
 
 const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ";
 const CODE = /^[A-HJ-NP-Z]{4}$/;
@@ -83,6 +84,7 @@ export class Room extends DurableObject<Env> {
       }
       case "pause": host(); return T.pause(t, ctx);
       case "resume": host(); return T.resume(t, ctx);
+      case "pick": host(); if (GAMES[String(m.gid)]?.modes.many) t.pick = String(m.gid); return;
       case "lock": host(); t.locked = !!m.v; return;
       case "host": host(); if (t.seats.some((x) => x.id === m.id && x.online)) t.host = m.id; return;
       case "watch": { const seat = t.seats.find((x) => x.id === id)!; seat.watch = !!m.v; return; }

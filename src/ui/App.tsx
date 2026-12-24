@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { GAMES } from "../core/games";
+import { GuidePage } from "./Guide";
 import { Home } from "./Home";
 import { LocalSetup } from "./Local";
 import { Room } from "./Room";
@@ -13,8 +14,9 @@ export function App() {
   const go = (p: string, gid?: string) => { history.pushState(null, "", p); setFirst(gid); setPath(p); scrollTo(0, 0); };
   const home = () => go("/");
   const setPlan = (p: Plan) => { set(p); localStorage.setItem("piano", JSON.stringify(p)); };
-  const room = path.match(/^\/t\/([a-z]{4})\/?$/i), local = path.match(/^\/g\/(G\d\d)\/?$/);
+  const room = path.match(/^\/t\/([a-z]{4})\/?$/i), local = path.match(/^\/g\/(G\d\d)(\/gioca)?\/?$/);
   if (room) return <Room key={room[1]} code={room[1].toUpperCase()} first={first} home={home} />;
-  if (local && GAMES[local[1]]?.modes.one) return <LocalSetup key={local[1]} gid={local[1]} n={Math.max(3, plan.n)} home={home} />;
+  if (local?.[2] && GAMES[local[1]]?.modes.one) return <LocalSetup key={local[1]} gid={local[1]} n={Math.max(3, plan.n)} home={home} back={() => go(`/g/${local[1]}`)} />;
+  if (local && GAMES[local[1]]) return <GuidePage key={local[1]} gid={local[1]} n={plan.n} one={plan.one} home={home} go={go} />;
   return <Home plan={plan} setPlan={setPlan} go={go} />;
 }

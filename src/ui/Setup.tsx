@@ -13,7 +13,7 @@ export const minutes = (s: string) => (/^[\d–]+$/.test(s) ? `${s} min` : s.rep
 export function GameCard({ m, onClick, why, on }: { m: Meta; onClick?: () => void; why?: string; on?: boolean }) {
   const suit = SUIT[m.family];
   return (
-    <button className="gamecard" onClick={onClick} disabled={!!why} aria-pressed={on}>
+    <button className="gamecard" onClick={onClick} data-dim={why ? "" : undefined} aria-pressed={on}>
       <span className={`corner ${suit}`}><span className="sr">Giocatori: </span>{range(GAMES[m.id])}</span>
       <SuitArt suit={suit} />
       <strong>{m.title}</strong>

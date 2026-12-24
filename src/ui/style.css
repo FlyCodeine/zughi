@@ -73,15 +73,15 @@ input::placeholder { color: var(--ink-soft); opacity: 1; }
 .gamecard strong { font-family: var(--head); font-weight: 600; font-size: 1.1875rem; line-height: 1.12; text-wrap: balance; }
 .gamecard .blurb { font-size: .875rem; line-height: 1.3; color: var(--ink-soft); }
 .gamecard .time { margin-top: auto; font-size: .875rem; font-weight: 700; }
-.gamecard:disabled { background: var(--cloth-deep); color: var(--on-cloth-soft); box-shadow: none; }
-.gamecard:disabled :is(.corner, .blurb) { color: var(--on-cloth-soft); }
-.gamecard:disabled .suit { opacity: .35; }
+.gamecard[data-dim] { background: var(--cloth-deep); color: var(--on-cloth-soft); box-shadow: none; }
+.gamecard[data-dim] :is(.corner, .blurb) { color: var(--on-cloth-soft); }
+.gamecard[data-dim] .suit { opacity: .35; }
 .gamecard[aria-pressed="true"] { outline: 4px solid var(--amber); outline-offset: 2px; }
 .deck.small .gamecard { min-height: 0; padding-top: 2rem; }
 .deck.small .suit { width: 3rem; height: 3rem; }
 .deck.small .blurb { display: none; }
-.deck.small .gamecard:disabled .blurb { display: block; }
-@media (hover: hover) { .gamecard:hover:not(:disabled) { translate: 0 -4px; } }
+.deck.small .gamecard[data-dim] .blurb { display: block; }
+@media (hover: hover) { .gamecard:hover { translate: 0 -4px; } }
 .soon { border-top: 2px solid var(--line); padding-top: 1rem; }
 .soon summary { min-height: 48px; display: flex; align-items: center; cursor: pointer; font-family: var(--head); font-size: 1.25rem; font-weight: 600; }
 .soon summary::after { content: ""; width: .6rem; height: .6rem; margin-left: .75rem; border: solid; border-width: 0 3px 3px 0; rotate: 45deg; }
@@ -164,3 +164,23 @@ button.back { min-height: 7rem; }
 .blocks > .role { background: var(--paper); color: var(--ink); border-radius: var(--r-card); padding: 1.25rem 1rem; text-align: center; }
 .blocks > .role p, .blocks > .role li { color: var(--ink-soft); }
 .blocks > .role li { font-size: 1.1875rem; font-weight: 700; color: var(--ink); }
+
+/* Spiegazione del gioco */
+.guide { display: grid; gap: 1.6rem; }
+.guide > header { display: flex; align-items: center; gap: 1rem; }
+.guide .tile { flex: none; width: 5rem; height: 6.4rem; display: grid; place-items: center; background: var(--paper); border-radius: var(--r-card); box-shadow: 0 3px 0 var(--cloth-deep); }
+.guide .tile .suit { width: 3.6rem; height: 3.6rem; }
+.guide h1 { font-size: clamp(2rem, 9vw, 2.75rem); overflow-wrap: anywhere; }
+.guide h2 { margin-bottom: .6rem; }
+.guide .lead { font-size: 1.1875rem; }
+.guide dd { margin: 0; } .guide dt { font-weight: 800; }
+.facts { display: grid; grid-template-columns: 1fr 1fr; gap: .9rem 1.25rem; margin: 0; padding: 1rem 0; border-block: 2px solid var(--line); }
+.facts .wide { grid-column: 1 / -1; } .facts dt { color: var(--on-cloth-soft); font-size: .9375rem; }
+.defs { display: grid; gap: .8rem; margin: 0; }
+.steps { counter-reset: s; display: grid; gap: .9rem; }
+.steps li { counter-increment: s; display: grid; grid-template-columns: 2rem 1fr; gap: .75rem; }
+.steps li::before { content: counter(s); display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: var(--amber); color: #10241a; font-family: var(--head); font-weight: 700; }
+.guide .example { background: var(--paper); color: var(--ink); border-radius: var(--r-card); padding: 1rem 1.1rem; }
+.dock.stack { display: grid; gap: .6rem; } .dock.stack .btn.big { font-size: 1.0625rem; }
+.sheet { width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; background: var(--cloth); color: var(--on-cloth); overflow-y: auto; }
+.chosen { display: grid; gap: .75rem; }
