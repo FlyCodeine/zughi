@@ -108,7 +108,7 @@ function Lobby({ s, host, first, send, error }: { s: Shown; host: boolean; first
   const games = useMemo(() => READY.filter((m) => GAMES[m.id].modes.many), []);
   const why = (id: string) => (n < GAMES[id].min ? `Servono almeno ${GAMES[id].min} persone` : n > GAMES[id].max ? `Al massimo in ${GAMES[id].max}: aprite più tavoli` : undefined);
   const share = async () => {
-    try { if (navigator.share) await navigator.share({ title: "Giochi per la compagnia", text: `Tavolo ${s.code}`, url }); else { await navigator.clipboard.writeText(url); setCopied(true); } } catch { /* condivisione chiusa */ }
+    try { if (navigator.share) await navigator.share({ title: "Zughi", text: `Tavolo ${s.code}`, url }); else { await navigator.clipboard.writeText(url); setCopied(true); } } catch { /* condivisione chiusa */ }
   };
   return (
     <main className="stage lobby">

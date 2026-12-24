@@ -1,25 +1,49 @@
-# Giochi per la compagnia
+# Zughi
 
-**[Gioca](https://giochicompagnia.pages.dev)**
+Giochi da fare con gli amici nella stessa stanza. Ognuno usa il proprio telefono: il sito dà i ruoli in segreto, tiene il tempo e conta i voti. Niente account e niente da installare.
 
-Siete insieme e volete giocare: il sito distribuisce i ruoli, tiene il tempo e conta i voti. Niente account.
+**[Gioca su zughi.pages.dev](https://zughi.pages.dev)** · [Guarda il video](docs/media/zughi.mp4)
 
-**Giocabili adesso (16):** Killer, Lupi e contadini, Impostore, Infiltrato cieco, Luogo segreto, Il mimetico, Domanda sbagliata, Notte di scambi, Parole vietate, Bigliettini, La bomba, Non ho mai, Chi è più probabile che, Il gregge, Minoranza, Missioni segrete. Gli altri 40 sono descritti in [docs/SPECIFICA.md](docs/SPECIFICA.md).
+![Una partita all'Impostore vista da tre telefoni](docs/media/zughi.gif)
 
-## Come funziona
+*Zughi* vuol dire «giochi» in veneto.
 
-- **Un telefono a testa.** Chi apre il tavolo riceve una sigla di quattro lettere e un QR. Ogni tavolo è una Durable Object di Cloudflare: è l'unica autorità su sorteggi e scadenze e manda a ciascuno solo ciò che può sapere.
-- **Un telefono per tutti.** Lo stesso motore gira nel browser, senza rete.
+## I giochi
 
-La specifica proponeva WebRTC con un doppio QR per ogni ospite. Qui si usa un piccolo server: si entra con una sola scansione, anche da reti diverse, e la partita non finisce se si chiude il telefono di chi conduce.
+Sedici sono giocabili adesso, da 3 a 99 persone:
+
+Killer, Lupi e contadini, Impostore, Infiltrato cieco, Luogo segreto, Il mimetico, Domanda sbagliata, Notte di scambi, Parole vietate, Bigliettini, La bomba, Non ho mai, Chi è più probabile che, Il gregge, Minoranza, Missioni segrete.
+
+Altri 40 sono già progettati in [docs/SPECIFICA.md](docs/SPECIFICA.md).
+
+| Ogni gioco è spiegato da zero | Di notte il telefono fa da narratore |
+|---|---|
+| ![Spiegazione dell'Impostore](docs/media/spiegazione.jpg) | ![La notte dei Lupi](docs/media/notte.jpg) |
+
+## Scelte tecniche
+
+**I segreti restano sul server.** Il telefono di un giocatore riceve solo ciò che quel giocatore può sapere. Il ruolo degli altri non arriva mai, quindi non si trova nemmeno con gli strumenti per sviluppatori. I test controllano le viste di ogni posto, fase per fase.
+
+**Un solo motore, due modi di giocare.** Le regole sono TypeScript puro, senza dipendenze da rete o interfaccia. Lo stesso codice gira sul server quando c'è un telefono a testa e nel browser quando ce n'è uno solo per tutti.
+
+**L'interfaccia non conosce le regole.** Ogni gioco descrive cosa mostrare con pochi blocchi (testo, scelta, voto, carta coperta). Un gioco nuovo di solito non richiede di toccare React.
+
+**Un tavolo, una Durable Object.** Ogni tavolo è una Durable Object di Cloudflare con WebSocket: è l'unica a sorteggiare e a far scadere i tempi. Se cade la connessione si rientra al proprio posto. Se sparisce chi conduce, dopo 15 secondi il comando passa a un'altra persona.
+
+**Una specifica smentita.** Il progetto iniziale prevedeva WebRTC con un doppio QR per ogni ospite. Un piccolo server fa entrare con una sola scansione, anche da reti diverse, e resta nel piano gratuito.
+
+**Stack:** React, TypeScript, Vite, Cloudflare Workers, Durable Objects e Pages, Vitest.
+
+## Com'è fatto
 
 | Cartella | Contenuto |
 |---|---|
-| `src/core` | Motore, senza dipendenze da interfaccia o server. Un file per gioco in `games/` |
-| `src/content` | Catalogo e mazzi. `mazzi.json` si rigenera dalla specifica, `extra.json` e `seconda.ts` sono scritti a mano |
+| `src/core` | Motore e regole. Un file per gioco in `games/` |
+| `src/content` | Catalogo, mazzi e spiegazioni dei giochi |
 | `src/ui` | Interfaccia React. `Play.tsx` disegna qualunque gioco a partire dai blocchi del motore |
 | `worker` | Stanze e WebSocket |
 | `pages` | Indirizzo pubblico: serve il sito e inoltra `/api` al Worker |
+| `tests` | Partite simulate e partite vere contro il server |
 
 Per aggiungere un gioco: scrivere `src/core/games/gXX.ts` con `start`, `act`, `expire` e `view`, poi registrarlo in `games/index.ts`. L'interfaccia non va toccata se bastano i blocchi esistenti.
 
@@ -41,3 +65,7 @@ npm run deploy
 ```
 
 Rientra nel piano gratuito di Cloudflare Workers. I tavoli si cancellano dopo sei ore di inattività.
+
+## Come è nato
+
+Idea, scelta dei giochi e direzione del prodotto sono mie. Il codice è stato scritto con [Claude Code](https://claude.com/claude-code) su mie indicazioni.

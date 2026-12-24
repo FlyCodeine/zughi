@@ -34,8 +34,8 @@ export function Home({ plan, setPlan, go }: { plan: Plan; setPlan: (p: Plan) => 
   return (
     <main className="home">
       <header className="hero">
-        <h1>Giochi per la compagnia</h1>
-        <p>Scegliete un gioco e guardatevi in faccia. A ruoli, tempo e voti pensa il telefono.</p>
+        <h1>Zughi</h1>
+        <p>In veneto vuol dire giochi. Sceglietene uno e guardatevi in faccia: a ruoli, tempo e voti pensa il telefono.</p>
       </header>
 
       <section className="ask" aria-label="Chi gioca">

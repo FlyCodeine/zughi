@@ -208,7 +208,7 @@ export const g02: Game = {
   voice(g) {
     const D = d(g);
     if (!spoken(g)) return;
-    const out = D.dead?.length ? `Stanotte è uscito: ${D.dead.map((p) => nm(g, p)).join(" e ")}.` : D.night ? "Stanotte non è morto nessuno." : "La prima notte è passata tranquilla.";
+    const out = D.dead?.length ? `Stanotte avete perso ${D.dead.map((p) => nm(g, p)).join(" e ")}.` : D.night ? "Stanotte non è morto nessuno." : "La prima notte è passata tranquilla.";
     const slots = D.night === 0 ? firstNight(g) : D.slots, i = slots.indexOf(g.phase);
     if (g.phase === "END") return `Aprite tutti gli occhi. La partita è finita. ${g.result!.title}.`;
     if (g.phase === "DOWN" || g.phase === "DUSK") return "Scende la notte. Chiudete tutti gli occhi, e tenete il telefono in mano.";
@@ -335,7 +335,7 @@ export const g02: Game = {
     const names = (l: string[]) => l.map((p) => nm(g, p)).join(" e ");
     if (votePhase(g)) return { ...voteView(g, w), cover };
     if (g.phase === "DAWN")
-      return { title: "Alba", cue: seat && (!dead || D.dead.includes(w.id)) ? mk("DAWN") : undefined, blocks: [say("È giorno. Alzate lo sguardo.", "xl"), say(D.night === 0 ? "La prima notte è passata tranquilla." : D.dead.length ? `Stanotte è uscito: ${names(D.dead)}.` : "Stanotte non è morto nessuno.", "lg", D.dead.length ? "bad" : "ok")], cover };
+      return { title: "Alba", cue: seat && (!dead || D.dead.includes(w.id)) ? mk("DAWN") : undefined, blocks: [say("È giorno. Alzate lo sguardo.", "xl"), say(D.night === 0 ? "La prima notte è passata tranquilla." : D.dead.length ? `Stanotte avete perso ${names(D.dead)}.` : "Stanotte non è morto nessuno.", "lg", D.dead.length ? "bad" : "ok")], cover };
     if (g.phase === "VERDICT")
       return { title: "Il rogo", blocks: [say(D.burned ? `${nm(g, D.burned)} va al rogo.` : "Nessuno va al rogo.", "xl"), say("Il ruolo resta segreto.")], cover };
     if (g.phase === "NEWS") return { title: "Un colpo", blocks: [say(`Il cacciatore ha colpito ${nm(g, D.shot!)}.`, "xl")], cover };

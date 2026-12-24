@@ -115,7 +115,7 @@ export const g03: Game = {
         const s = String(a.v ?? "").trim().slice(0, 40);
         if (!s) no("Scrivi la parola");
         D.guess = s;
-        if (norm(s) === norm(D.card.word)) return finish(g, true, `${nm(g, last)} è stato scoperto ma ha indovinato.`, ctx);
+        if (norm(s) === norm(D.card.word)) return finish(g, true, `Avete scoperto ${nm(g, last)}, che però ha indovinato.`, ctx);
         return go(g, "JUDGE", 20, ctx);
       }
       case "JUDGE": {
@@ -128,7 +128,7 @@ export const g03: Game = {
           if (Object.keys(D.yes).length < g.players.length - D.imp.length) return;
           return this.expire(g, ctx);
         }
-        return finish(g, a.v === "si", a.v === "si" ? `${nm(g, last)} è stato scoperto ma ha indovinato.` : `${nm(g, last)} non ha indovinato.`, ctx);
+        return finish(g, a.v === "si", a.v === "si" ? `Avete scoperto ${nm(g, last)}, che però ha indovinato.` : `${nm(g, last)} non ha indovinato.`, ctx);
       }
       default: no();
     }

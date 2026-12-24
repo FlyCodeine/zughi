@@ -50,7 +50,7 @@ input::placeholder { color: var(--ink-soft); opacity: 1; }
 
 /* Home */
 .home { max-width: 68rem; margin: auto; padding: max(1.5rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) max(2rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left)); display: grid; gap: 1.5rem; }
-.hero h1 { font-size: clamp(2.4rem, 11vw, 4.5rem); font-weight: 700; line-height: .98; letter-spacing: -.015em; max-width: 11ch; }
+.hero h1 { font-size: clamp(4.5rem, 24vw, 8rem); font-weight: 700; line-height: .98; letter-spacing: -.015em; max-width: 11ch; }
 .hero p { margin-top: .75rem; max-width: 36ch; font-size: 1.125rem; color: var(--on-cloth-soft); }
 .ask { display: grid; gap: .75rem; }
 .stepper { display: flex; align-items: center; gap: .6rem; font-family: var(--head); font-size: 1.5rem; font-weight: 600; }
