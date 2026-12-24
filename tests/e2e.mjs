@@ -149,7 +149,7 @@ async seconda() {
     h.act({ k: "next" });
     await until(() => P.every((p) => choose(p.s.view)), "voto");
     P.forEach((p, i) => p.act({ k: "vote", v: i === 1 ? P[0].id : P[1].id }));
-    await until(() => P.every((p) => p.s.view.ended), "fine");
+    await until(() => P.every((p) => p.s.view.ended), "fine di Domanda sbagliata");
     console.log("ok  Domanda sbagliata in 6:", h.s.view.blocks[0].text);
   };
   const gregge = async () => {
@@ -184,10 +184,11 @@ async seconda() {
     await until(() => btn(P[2], "Sì, quello facile"), "accusa ricevuta");
     assert(!text(P[3]).includes("applauso") || P[3].s.view.cover.blocks[0].items.some((i) => i.name.includes("applauso")));
     P[2].act(btn(P[2], "Sì, quello facile"));
+    await until(() => text(P[2]).includes("Ti hanno scoperto"), "ammissione registrata");
     h.act({ k: "close" });
     await until(() => btn(late, "Sì, confermo"), "conferma");
     late.act(btn(late, "Sì, confermo"));
-    await until(() => [...P, late].every((p) => p.s.view.ended), "fine");
+    await until(() => [...P, late].every((p) => p.s.view.ended), "fine di Missioni");
     const pts = Object.fromEntries(h.s.seats.map((x) => [x.name, x.score]));
     assert.deepEqual([pts["Gio 2"], pts.Ritardataria], [3, 1]);
     console.log("ok  Missioni segrete: una persona arrivata tardi gioca, testimonia e accusa");
