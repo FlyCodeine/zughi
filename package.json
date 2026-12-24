@@ -7,7 +7,7 @@
     "dev": "vite build && wrangler dev",
     "build": "tsc --noEmit && tsc --noEmit -p worker && vite build",
     "test": "vitest run",
-    "e2e": "for p in minoranza impostore conduzione lupi; do node tests/e2e.mjs $p & pids=\"$pids $!\"; done; for x in $pids; do wait $x || exit 1; done",
+    "e2e": "for p in minoranza impostore conduzione lupi seconda; do node tests/e2e.mjs $p & pids=\"$pids $!\"; done; for x in $pids; do wait $x || exit 1; done",
     "deploy": "npm run build && wrangler deploy && wrangler pages deploy --cwd pages --branch main --commit-dirty=true"
   },
   "dependencies": {

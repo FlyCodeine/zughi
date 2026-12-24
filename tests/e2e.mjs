@@ -1,4 +1,4 @@
-// Prove contro un server vero: node tests/e2e.mjs <minoranza|impostore|conduzione|lupi> [url]
+// Prove contro un server vero: node tests/e2e.mjs <minoranza|impostore|conduzione|lupi|seconda> [url]
 // Ogni parte usa un tavolo suo: si possono lanciare insieme (npm run e2e).
 import assert from "node:assert/strict";
 import WebSocket from "ws";
@@ -134,6 +134,84 @@ async lupi() {
   }
   assert(nights > 0 && cues > 0);
   console.log("ok  Lupi in 7:", nights, "finestre notturne,", cues, "richiami privati,", h.s.view.ended ? h.s.view.blocks[0].text : "in corso a " + h.s.view.title);
+},
+async seconda() {
+  // Quattro tavoli insieme: ognuno prova un gioco della seconda ondata.
+  const btn = (p, label) => [...p.s.view.blocks, ...(p.s.view.cover?.blocks ?? [])].flatMap((b) => (b.t === "buttons" ? b.items : [])).find((i) => i.label.startsWith(label))?.act;
+  const text = (p) => JSON.stringify(p.s.view);
+  const start = async (P, gid, opts) => { P[0].send({ t: "start", gid, opts }); await until(() => P.every((p) => p.s.view?.game === gid), gid); };
+  const domanda = async () => {
+    const { P } = await room(6), h = P[0];
+    await start(P, "G07");
+    P.forEach((p, i) => p.act({ k: "ans", v: `risposta ${i}` }));
+    await until(() => P.every((p) => p.s.view.title === "Le risposte"), "risposte");
+    await until(() => btn(h, "Vai al voto"), "discussione", 12000);
+    h.act({ k: "next" });
+    await until(() => P.every((p) => choose(p.s.view)), "voto");
+    P.forEach((p, i) => p.act({ k: "vote", v: i === 1 ? P[0].id : P[1].id }));
+    await until(() => P.every((p) => p.s.view.ended), "fine");
+    console.log("ok  Domanda sbagliata in 6:", h.s.view.blocks[0].text);
+  };
+  const gregge = async () => {
+    const { P } = await room(12), h = P[0];
+    await start(P, "G28");
+    for (let r = 0; r < 20 && !h.s.view.ended; r++) {
+      const id = h.s.view.phaseId;
+      P.forEach((p, i) => p.act({ k: "ans", v: i < 9 ? "Fragola" : i < 11 ? "fragole" : "kiwi" }));
+      await until(() => h.s.view.phaseId !== id, "risposte raccolte");
+      while (btn(h, "Sì, unisci")) { const f = h.s.view.phaseId, x = btn(h, "Sì, unisci").v; h.act(btn(h, "Sì, unisci")); await until(() => h.s.view.phaseId !== f || btn(h, "Sì, unisci")?.v !== x, "unione"); }
+      await until(() => btn(h, "Prossima domanda"), "punti");
+      const f = h.s.view.phaseId;
+      h.act({ k: "next" });
+      await until(() => P.every((p) => p.s.view.phaseId !== f), "domanda dopo");
+    }
+    assert(h.s.view.ended);
+    console.log("ok  Il gregge in 12:", h.s.view.blocks[1].text);
+  };
+  const missioni = async () => {
+    const { code, P } = await room(5), h = P[0];
+    await start(P, "G36", { h: "1" });
+    const late = client(code, { name: "Ritardataria" });
+    await until(() => late.s?.view?.cover, "chi arriva tardi gioca");
+    P[1].act({ k: "ui", v: "2" });
+    await until(() => choose(P[1].s.view), "testimone");
+    P[1].act({ k: "done", v: late.id });
+    late.act({ k: "ui", v: "acc" });
+    await until(() => choose(late.s.view)?.k === "who", "bersaglio");
+    late.act({ k: "who", v: P[2].id });
+    await until(() => has(late.s.view, "sus"), "descrizione");
+    late.act({ k: "sus", v: "Ha fatto partire un applauso" });
+    await until(() => btn(P[2], "Sì, quello facile"), "accusa ricevuta");
+    assert(!text(P[3]).includes("applauso") || P[3].s.view.cover.blocks[0].items.some((i) => i.name.includes("applauso")));
+    P[2].act(btn(P[2], "Sì, quello facile"));
+    h.act({ k: "close" });
+    await until(() => btn(late, "Sì, confermo"), "conferma");
+    late.act(btn(late, "Sì, confermo"));
+    await until(() => [...P, late].every((p) => p.s.view.ended), "fine");
+    const pts = Object.fromEntries(h.s.seats.map((x) => [x.name, x.score]));
+    assert.deepEqual([pts["Gio 2"], pts.Ritardataria], [3, 1]);
+    console.log("ok  Missioni segrete: una persona arrivata tardi gioca, testimonia e accusa");
+  };
+  const scambi = async () => {
+    const { P } = await room(6), h = P[0];
+    await start(P, "G08");
+    P.forEach((p) => p.act({ k: "ack" }));
+    let last = "", n = 0;
+    const t0 = Date.now(), seen = [];
+    while (n < 2 && Date.now() - t0 < 45000) {
+      if (h.s.view.phaseId !== last && h.s.view.title.startsWith("Notte")) {
+        last = h.s.view.phaseId; n++;
+        await until(() => P.every((p) => p.s.view.phaseId === last), "stessa fase");
+        seen.push(P.filter((p) => p.s.view.cue).length);
+        assert.equal(new Set(P.map((p) => JSON.stringify(p.s.view.blocks))).size, 1);
+        for (const p of P) { const c = choose(p.s.view); if (c) p.act({ k: c.k, v: c.options[0].id }); }
+      }
+      await wait(40);
+    }
+    assert.equal(n, 2);
+    console.log("ok  Notte di scambi in 6: due fasi, telefoni chiamati", seen.join(" e "));
+  };
+  await Promise.all([domanda(), gregge(), missioni(), scambi()]);
 },
 };
 assert(parts[part], "Parte sconosciuta: " + part);

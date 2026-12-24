@@ -104,6 +104,7 @@ export class Room extends DurableObject<Env> {
       for (const o of this.ctx.getWebSockets()) if (o !== ws && o.deserializeAttachment()?.id === id) { o.serializeAttachment(null); o.close(4001, "replaced"); }
     } else {
       id = T.addSeat(s.table, m.name, now).id;
+      T.joinRunning(s.table, id, T.makeCtx(s.table, now));
       s.tokens[id] = [...crypto.getRandomValues(new Uint8Array(24))].map((b) => b.toString(16).padStart(2, "0")).join("");
     }
     ws.serializeAttachment({ id });

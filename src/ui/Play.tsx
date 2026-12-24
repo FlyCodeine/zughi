@@ -13,7 +13,7 @@ function Timer({ deadline, offset }: { deadline: number; offset: MutableRefObjec
     const id = setInterval(() => set(left()), 250);
     return () => clearInterval(id);
   }, [deadline]);
-  return <span className={`timer${s <= 10 ? " late" : ""}`} role="timer" aria-label={`${s} secondi rimasti`}>{Math.floor(s / 60)}:{String(s % 60).padStart(2, "0")}</span>;
+  return <span className={`timer${s <= 10 ? " late" : ""}`} role="timer" aria-label={`${s} secondi rimasti`}>{s >= 3600 ? `${Math.floor(s / 3600)} h ${String(Math.floor((s % 3600) / 60)).padStart(2, "0")}` : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`}</span>;
 }
 
 function Choose({ b, onAct }: { b: Extract<Block, { t: "choose" }>; onAct: OnAct }) {
@@ -74,9 +74,16 @@ function Clues({ b }: { b: Extract<Block, { t: "clues" }> }) {
   );
 }
 
+/** Se il pulsante chiede conferma, il primo tocco mostra la domanda e il secondo agisce. */
+function Press({ x, onAct }: { x: Extract<Block, { t: "buttons" }>["items"][number]; onAct: OnAct }) {
+  const [sure, set] = useState(false);
+  useEffect(() => { if (!sure) return; const id = setTimeout(() => set(false), 4000); return () => clearTimeout(id); }, [sure]);
+  return <button className={`btn${x.main ? " main" : ""}${sure ? " sure" : ""}`} aria-live="polite" onClick={() => (x.ask && !sure ? set(true) : onAct(x.act))}>{sure ? x.ask : x.label}</button>;
+}
+
 export function Blocks({ blocks, onAct, error }: { blocks: Block[]; onAct: OnAct; error?: string }) {
   return <>{blocks.map((b, i) => {
-    const k = `${b.t}${i}`;
+    const k = `${b.t}${i}${b.t === "input" ? b.label : b.t === "choose" ? b.prompt ?? "" : ""}`;
     switch (b.t) {
       case "text": return <p key={k} className={["say", b.size, b.tone].filter(Boolean).join(" ")}>{b.text}</p>;
       case "card": return <div key={k} className="role">{b.label && <p>{b.label}</p>}<h3>{b.title}</h3>{b.body && <p>{b.body}</p>}{b.list && <ul>{b.list.map((x) => <li key={x}>{x}</li>)}</ul>}</div>;
@@ -84,14 +91,14 @@ export function Blocks({ blocks, onAct, error }: { blocks: Block[]; onAct: OnAct
       case "choose": return <Choose key={k} b={b} onAct={onAct} />;
       case "input": return <Input key={k} b={b} onAct={onAct} error={error} />;
       case "clues": return <Clues key={k} b={b} />;
-      case "buttons": return <div key={k} className="row">{b.items.map((x) => <button key={x.label} className={`btn${x.main ? " main" : ""}`} onClick={() => onAct(x.act)}>{x.label}</button>)}</div>;
+      case "buttons": return <div key={k} className="row">{b.items.map((x) => <Press key={x.label} x={x} onAct={onAct} />)}</div>;
       case "list": return <section key={k}>{b.title && <h3>{b.title}</h3>}<ul className="list">{b.items.map((x, j) => <li key={j} className={x.tone}><span>{x.name}</span>{x.note && <strong>{x.note}</strong>}</li>)}</ul></section>;
     }
   })}</>;
 }
 
 /** Contenuto riservato. Si copre al rilascio, se la pagina perde il focus e a ogni cambio di fase. */
-export function Cover({ c, onAct }: { c: NonNullable<View["cover"]>; onAct: OnAct }) {
+export function Cover({ c, onAct, error }: { c: NonNullable<View["cover"]>; onAct: OnAct; error?: string }) {
   const [open, set] = useState<false | "hold" | "tap">(false);
   useEffect(() => {
     const hide = () => set(false);
@@ -108,7 +115,7 @@ export function Cover({ c, onAct }: { c: NonNullable<View["cover"]>; onAct: OnAc
   if (!c.hold)
     return (
       <section className="cover">
-        {open ? (<><div className="face"><Blocks blocks={c.blocks} onAct={onAct} /></div><button className="btn" onClick={() => set(false)}><Icon name="cover" />Copri</button></>)
+        {open ? (<><div className="face"><Blocks blocks={c.blocks} onAct={onAct} error={error} /></div><button className="btn" onClick={() => set(false)}><Icon name="cover" />Copri</button></>)
           : <button className="back" onClick={() => set("tap")}><span>{c.label}</span></button>}
       </section>
     );
@@ -131,7 +138,7 @@ export function Stage({ view, onAct, offset = still, error }: { view: View; onAc
   const head = useRef<HTMLHeadingElement>(null);
   useEffect(() => { document.documentElement.dataset.tone = view.sound === "boom" ? "boom" : view.tone; return () => { delete document.documentElement.dataset.tone; }; }, [view.tone, view.sound]);
   useEffect(() => { head.current?.focus({ preventScroll: true }); window.scrollTo(0, 0); }, [view.phaseId]);
-  useEffect(keepAwake, []);
+  useEffect(() => (view.rest ? undefined : keepAwake()), [view.rest]);
   useEffect(() => { signal(view.cue, { now: Date.now() + offset.current, visible: document.visibilityState === "visible", enabled: vibraPref.get() }); }, [view.cue?.id, view.phaseId]);
   useEffect(() => {
     if (view.sound === "boom") boomSound();
@@ -140,14 +147,14 @@ export function Stage({ view, onAct, offset = still, error }: { view: View; onAc
     return () => clearInterval(id);
   }, [view.sound, view.phaseId]);
   const act: OnAct = (a) => { unlockAudio(); if (a.k === "test-sound") return boomSound(); onAct(a); };
-  const hasInput = view.blocks.some((b) => b.t === "input");
+  const hasInput = [...view.blocks, ...(view.cover?.hold === false ? view.cover.blocks : [])].some((b) => b.t === "input");
   return (
     <main className="stage" key={view.phaseId}>
       <header><h1 ref={head} tabIndex={-1}>{view.title}</h1>{view.deadline !== null && <Timer deadline={view.deadline} offset={offset} />}</header>
       {view.cover?.first && <Cover c={view.cover} onAct={act} />}
       <div className="blocks"><Blocks blocks={view.blocks} onAct={act} error={error} /></div>
       {error && !hasInput && <p className="hint bad" role="alert">{error}</p>}
-      {view.cover && !view.cover.first && <Cover c={view.cover} onAct={act} />}
+      {view.cover && !view.cover.first && <Cover c={view.cover} onAct={act} error={error} />}
     </main>
   );
 }

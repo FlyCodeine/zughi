@@ -159,3 +159,8 @@ button.back { min-height: 7rem; }
   .deck:not(.small) { grid-template-columns: repeat(4, 1fr); }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+.btn.sure { background: var(--suit-red); border-color: #fff; color: #fff; }
+.blocks > .role { background: var(--paper); color: var(--ink); border-radius: var(--r-card); padding: 1.25rem 1rem; text-align: center; }
+.blocks > .role p, .blocks > .role li { color: var(--ink-soft); }
+.blocks > .role li { font-size: 1.1875rem; font-weight: 700; color: var(--ink); }

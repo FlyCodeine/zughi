@@ -52,7 +52,7 @@ export function play(t: T.Table, gid: string, opts: Record<string, string>, seed
       if (g.phase !== "DEAL" && !t.one && rnd(10) < lazy) continue;
       const m = moves(v, rnd);
       if (!m.length) continue;
-      now += 100;
+      now += t.one ? 900 : 100;
       try { T.act(t, id, v.phaseId, m[rnd(m.length)], ctx()); }
       catch (e: any) { if (!["DUPLICATE_CLUE", "EXPIRED", "SELF"].includes(e.code)) throw e; }
     }

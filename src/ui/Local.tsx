@@ -65,6 +65,7 @@ function LocalPlay({ names, gid, opts, home }: { names: string[]; gid: string; o
     if (holder !== v.pass)
       return <main className="stage pass">{bar}<p className="say lg">Passa il telefono a</p><h1 className="say xl">{name}</h1><button className="btn main big" onClick={() => { setSeen(false); setHolder(v.pass!); }}>Sono {name}</button></main>;
     const mine = t.view(holder)!;
+    if (!mine.cover) return <div className="play">{bar}<Stage view={mine} error={t.error?.msg} onAct={(a) => t.act(holder, mine.phaseId, a)} /></div>;
     const act = (k: string) => { setHolder(null); t.act(holder, mine.phaseId, { k }); };
     return (
       <main className="stage pass">

@@ -34,6 +34,8 @@ export type View = {
   /** Un solo telefono: effetto sonoro della bomba. */
   sound?: "tick" | "boom";
   ended?: boolean;
+  /** Partita lunga con il telefono in tasca: lo schermo può spegnersi. */
+  rest?: boolean;
 };
 
 export type Result = {
@@ -106,6 +108,8 @@ export interface Game {
   voted?(g: G, winner: string | null, ctx: Ctx): void;
   /** Se manca, l'uscita definitiva di un giocatore annulla la partita. */
   leave?(g: G, id: string, ctx: Ctx): void;
+  /** Se presente, chi arriva a partita iniziata può entrare subito. */
+  join?(g: G, id: string, ctx: Ctx): void;
 }
 
 export class Err extends Error {

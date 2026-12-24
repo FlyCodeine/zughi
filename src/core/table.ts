@@ -1,5 +1,6 @@
 import deck from "../content/mazzi.json";
 import extra from "../content/extra.json";
+import { seconda } from "../content/seconda";
 import { GAMES } from "./games";
 import { no, secureInt } from "./kit";
 import { type Act, type Block, type Ctx, type G, type View } from "./types";
@@ -20,7 +21,7 @@ export type Shown = {
   seats: SeatInfo[]; gid: string | null; opts: Record<string, string>; rounds: number; note?: string; view: View | null;
 };
 
-const CARDS = [...(deck as any[]), ...(extra as any[])];
+const CARDS = [...(deck as any[]), ...(extra as any[]), ...seconda];
 
 export const newTable = (code: string, one: boolean): Table => ({
   code, one, seats: [], host: "", locked: false, gid: null, opts: {}, g: null, scores: {}, rounds: 0, seen: {}, paused: null, nextId: 1,
@@ -62,6 +63,14 @@ export function addSeat(t: Table, rawName: unknown, now: number): Seat {
   t.seats.push(seat);
   if (!t.host) t.host = seat.id;
   return seat;
+}
+
+/** Fa entrare nella partita in corso chi è appena arrivato, se il gioco lo prevede. */
+export function joinRunning(t: Table, id: string, ctx: Ctx) {
+  const g = t.g, s = t.seats.find((x) => x.id === id);
+  if (!g || !s || g.phase === "END" || t.paused !== null || g.players.includes(id) || g.players.length >= GAMES[g.id].max || !GAMES[g.id].join) return;
+  g.names[id] = s.name;
+  GAMES[g.id].join!(g, id, ctx);
 }
 
 export function removeSeat(t: Table, id: string, ctx: Ctx) {

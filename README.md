@@ -4,7 +4,7 @@
 
 Siete insieme e volete giocare: il sito distribuisce i ruoli, tiene il tempo e conta i voti. Niente account.
 
-**Giocabili adesso:** Killer, Lupi e contadini, Impostore, Il mimetico, La bomba, Non ho mai, Chi è più probabile che, Minoranza. Gli altri 48 sono descritti in [docs/SPECIFICA.md](docs/SPECIFICA.md).
+**Giocabili adesso (16):** Killer, Lupi e contadini, Impostore, Infiltrato cieco, Luogo segreto, Il mimetico, Domanda sbagliata, Notte di scambi, Parole vietate, Bigliettini, La bomba, Non ho mai, Chi è più probabile che, Il gregge, Minoranza, Missioni segrete. Gli altri 40 sono descritti in [docs/SPECIFICA.md](docs/SPECIFICA.md).
 
 ## Come funziona
 
@@ -16,9 +16,10 @@ La specifica proponeva WebRTC con un doppio QR per ogni ospite. Qui si usa un pi
 | Cartella | Contenuto |
 |---|---|
 | `src/core` | Motore, senza dipendenze da interfaccia o server. Un file per gioco in `games/` |
-| `src/content` | Catalogo e mazzi. `mazzi.json` si rigenera dalla specifica, `extra.json` è scritto a mano |
+| `src/content` | Catalogo e mazzi. `mazzi.json` si rigenera dalla specifica, `extra.json` e `seconda.ts` sono scritti a mano |
 | `src/ui` | Interfaccia React. `Play.tsx` disegna qualunque gioco a partire dai blocchi del motore |
 | `worker` | Stanze e WebSocket |
+| `pages` | Indirizzo pubblico: serve il sito e inoltra `/api` al Worker |
 
 Per aggiungere un gioco: scrivere `src/core/games/gXX.ts` con `start`, `act`, `expire` e `view`, poi registrarlo in `games/index.ts`. L'interfaccia non va toccata se bastano i blocchi esistenti.
 

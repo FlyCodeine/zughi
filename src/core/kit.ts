@@ -178,3 +178,41 @@ export const ref = (w: Who, label: string, k = "next"): Block[] =>
   w.ref ? [{ t: "buttons", items: [{ label, act: { k }, main: true }] }] : [];
 
 export const say = (text: string, size?: "xl" | "lg" | "sm", tone?: "ok" | "bad" | "warn"): Block => ({ t: "text", text, size, tone });
+
+/** Nuova schermata senza toccare il tempo: un doppio tocco non vale due volte. */
+export const bump = (g: G) => { g.pn++; };
+
+/** Uguali a meno di articoli, accenti, maiuscole e di un errore di battitura nelle parole lunghe. */
+export function near(a: string, b: string, slack = 1): boolean {
+  const x = norm(a), y = norm(b);
+  if (x === y) return true;
+  if (Math.min(x.length, y.length) < 5 || Math.abs(x.length - y.length) > slack) return false;
+  let row = Array.from({ length: y.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= x.length; i++) {
+    const next = [i];
+    for (let j = 1; j <= y.length; j++) next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + Number(x[i - 1] !== y[j - 1]));
+    row = next;
+  }
+  return row[y.length] <= slack;
+}
+
+// ───────────── Squadre
+
+export const TEAM = ["Spade", "Coppe", "Denari", "Bastoni"];
+export const teamCount = (n: number) => (n < 12 ? 2 : n < 16 ? 3 : 4);
+export function makeTeams(g: G, ctx: Ctx): string[][] {
+  const t: string[][] = Array.from({ length: teamCount(g.players.length) }, () => []);
+  shuffle(g.players, ctx).forEach((p, i) => t[i % t.length].push(p));
+  return t;
+}
+export const teamList = (g: G, teams: string[][]): Block => ({ t: "list", title: "Le squadre", items: teams.map((m, i) => ({ name: TEAM[i], note: m.map((p) => nm(g, p)).join(", ") })) });
+export const scoreList = (pts: number[]): Block => ({ t: "list", title: "Punti", items: pts.map((n, i) => ({ name: TEAM[i], note: String(n) })) });
+export function endTeams(g: G, teams: string[][], pts: number[], ctx: Ctx) {
+  const max = Math.max(...pts), top = pts.flatMap((n, i) => (n === max ? [i] : []));
+  const winners = top.flatMap((i) => teams[i]);
+  end(g, {
+    title: top.length > 1 ? `Vittoria condivisa: ${top.map((i) => TEAM[i]).join(" e ")}` : `Vince la squadra ${TEAM[top[0]]}`,
+    reason: `Con ${max} ${Math.abs(max) === 1 ? "punto" : "punti"}.`, winners, points: Object.fromEntries(winners.map((p) => [p, 1])),
+    reveal: teams.map((m, i) => ({ name: `${TEAM[i]}: ${m.map((p) => nm(g, p)).join(", ")}`, note: String(pts[i]) })),
+  }, ctx);
+}
