@@ -12,7 +12,11 @@ export type Block =
   | { t: "choose"; k: string; prompt?: string; options: Opt[]; confirm: string; pass?: string; decoy?: boolean }
   | { t: "input"; k: string; label: string; confirm: string; max: number; help?: string }
   | { t: "buttons"; items: { label: string; act: Act; main?: boolean; ask?: string }[] }
-  | { t: "list"; title?: string; items: { name: string; note?: string; tone?: "ok" | "bad" | "warn" }[] }
+  | { t: "list"; two?: boolean; title?: string; items: { name: string; sub?: string; note?: string; tone?: "ok" | "bad" | "warn" }[] }
+  /** Carte scoperte davanti a ognuno. */
+  | { t: "hands"; rows: { name: string; note?: string; now?: boolean; off?: boolean; cards: { label: string; tone: "num" | "mod" | "save" | "bad" }[] }[] }
+  /** Pista con pedine. Le mosse in `steps` si vedono una dopo l'altra; `at` è la posizione di partenza. */
+  | { t: "track"; wild?: boolean; spaces: { n: number; mark?: string; tone?: "ok" | "bad" }[]; pawns: { id: string; symbol: string; name: string; at: number; color: number; mine?: boolean; out?: boolean }[]; steps: { text: string; jump?: boolean; id?: string; to?: number; die?: number; out?: boolean }[] }
   | { t: "clues"; rows: { name: string; lap: number; text: string | null }[]; laps: number };
 
 export type Cue = { id: string; kind: "NIGHT" | "TURN" | "DAWN"; expiresAt: number };

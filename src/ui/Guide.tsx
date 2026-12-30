@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { GUIDE } from "../content/guide";
 import { GAMES } from "../core/games";
-import { Icon, SuitArt, SUIT } from "./Art";
-import { META, minutes } from "./Setup";
+import { GameArt, Icon } from "./Art";
+import { META, minutes, origin } from "./Setup";
 import { createRoom } from "./useRoom";
 
 /** Tutto quello che serve a chi non ha mai giocato: idea, ruoli, svolgimento, vittoria, esempio. */
@@ -10,7 +10,7 @@ export function GuideBody({ gid }: { gid: string }) {
   const m = META[gid], g = GAMES[gid], x = GUIDE[gid];
   return (
     <article className="guide">
-      <header><div className={`tile ${SUIT[m.family]}`}><SuitArt suit={SUIT[m.family]} /></div><h1 tabIndex={-1}>{m.title}</h1></header>
+      <header><div className="tile"><GameArt id={gid} family={m.family} /></div><div><h1 tabIndex={-1}>{m.title}</h1><p className="hint">{origin(m)}</p></div></header>
       <p className="lead">{x.idea}</p>
       <dl className="facts">
         <div><dt>Giocatori</dt><dd>Da {g.min} a {g.max}</dd></div>

@@ -2,11 +2,11 @@ import { useState } from "react";
 import { GAMES } from "../core/games";
 import { tavoli } from "../core/tables";
 import { Icon } from "./Art";
-import { GameCard, META, READY, SOON, minutes, range } from "./Setup";
+import { GameCard, META, READY, SOON, minutes, origin, range } from "./Setup";
 import { createRoom } from "./useRoom";
 import type { Plan } from "./App";
 
-const FAMILY: Record<string, string> = { ruoli: "Ruoli segreti", parole: "Parole e disegni", compagnia: "Per conoscersi", bluff: "Bluff e intuito", gruppi: "Grandi gruppi", nuovi: "Da provare" };
+const FAMILY: Record<string, string> = { ruoli: "Ruoli segreti", parole: "Parole e disegni", compagnia: "Per conoscersi", bluff: "Bluff e intuito", gruppi: "Grandi gruppi", nuovi: "Da provare", tavolo: "Carte, dadi e corse" };
 const longest = (t: string) => Number(t.match(/–(\d+)/)?.[1] ?? 99);
 
 export function Home({ plan, setPlan, go }: { plan: Plan; setPlan: (p: Plan) => void; go: (path: string, gid?: string) => void }) {
@@ -24,6 +24,8 @@ export function Home({ plan, setPlan, go }: { plan: Plan; setPlan: (p: Plan) => 
     const s = (m: typeof a) => (why(m.id) ? 1000 : 0) + (longest(m.time) > mins ? 200 : 0) + (n > GAMES[m.id].max ? 100 : 0) + Math.min(99, Math.abs(m.ideal - n));
     return s(a) - s(b) || a.id.localeCompare(b.id);
   });
+  // Le famiglie seguono l'ordine del loro gioco più adatto.
+  const groups = [...new Set(games.map((m) => m.family))].map((f) => [f, games.filter((m) => m.family === f)] as const);
   const create = async () => {
     setBusy(true);
     setErr("");
@@ -69,25 +71,30 @@ export function Home({ plan, setPlan, go }: { plan: Plan; setPlan: (p: Plan) => 
       )}
 
       <div><h2>{one ? "Da giocare passandovi il telefono" : "Da giocare adesso"}</h2><p className="hint">Tocca una carta per leggere come si gioca.</p></div>
-      <div className="deck">
-        {games.map((m) => {
-          const t = split(m.id);
-          return (
-            <div key={m.id}>
-              <GameCard m={m} why={why(m.id)} onClick={() => go(`/g/${m.id}`)} />
-              {!why(m.id) && t.length > 0 && <p className="split">{t.length} tavoli da {[...new Set(t)].join(" o ")}</p>}
-            </div>
-          );
-        })}
-      </div>
+      {groups.map(([f, list]) => (
+        <section key={f} className="family">
+          <h3>{FAMILY[f]}</h3>
+          <div className="deck">
+            {list.map((m) => {
+              const t = split(m.id);
+              return (
+                <div key={m.id}>
+                  <GameCard m={m} why={why(m.id)} onClick={() => go(`/g/${m.id}`)} />
+                  {!why(m.id) && t.length > 0 && <p className="split">{t.length} tavoli da {[...new Set(t)].join(" o ")}</p>}
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      ))}
 
       <details className="soon">
         <summary>Altri {SOON.length} giochi in arrivo</summary>
-        {Object.entries(FAMILY).map(([f, label]) => (
-          <section key={f}><h3>{label}</h3><ul>{SOON.filter((m) => m.family === f).map((m) => <li key={m.id}><strong>{m.title}</strong><span>{m.blurb}</span><small>{range(m)} persone, {minutes(m.time)}</small></li>)}</ul></section>
+        {Object.entries(FAMILY).filter(([f]) => SOON.some((m) => m.family === f)).map(([f, label]) => (
+          <section key={f}><h3>{label}</h3><ul>{SOON.filter((m) => m.family === f).map((m) => <li key={m.id}><strong>{m.title}</strong><span>{m.blurb}</span><small>{range(m)} persone, {minutes(m.time)}{m.from ? `. ${origin(m)}` : ""}</small></li>)}</ul></section>
         ))}
       </details>
-      <footer><p>Niente account e niente pubblicità. I tavoli si cancellano da soli dopo sei ore di inattività.</p></footer>
+      <footer><p>Niente account e niente pubblicità. I tavoli si cancellano da soli dopo sei ore di inattività.</p><p>I titoli dei giochi citati sono dei rispettivi editori. Zughi non è collegato a loro.</p></footer>
     </main>
   );
 }

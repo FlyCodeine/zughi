@@ -64,22 +64,29 @@ input::placeholder { color: var(--ink-soft); opacity: 1; }
 .join input::placeholder { letter-spacing: 0; font-size: 1rem; font-family: var(--body); }
 .deck { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; }
 .split { margin-top: .4rem; text-align: center; font-size: .9375rem; color: var(--on-cloth-soft); }
-.gamecard { position: relative; width: 100%; height: 100%; min-height: 14.5rem; display: flex; flex-direction: column; align-items: center; gap: .35rem; padding: 2.4rem .75rem .8rem; border: 0; border-radius: var(--r-card); background: var(--paper); color: var(--ink); text-align: center; box-shadow: 0 3px 0 var(--cloth-deep); transition: translate 140ms ease-out; }
+.gamecard { position: relative; width: 100%; height: 100%; min-height: 14.5rem; display: flex; flex-direction: column; align-items: center; gap: .35rem; padding: 0 0 .8rem; border: 0; border-radius: var(--r-card); background: var(--paper); color: var(--ink); text-align: center; box-shadow: 0 3px 0 var(--cloth-deep); transition: translate 140ms ease-out; }
 .deck > div { display: flex; flex-direction: column; }
 .deck > div > .gamecard { flex: 1; height: auto; }
 .gamecard .corner { position: absolute; top: .55rem; left: .75rem; font-family: var(--head); font-weight: 700; font-size: 1.25rem; line-height: 1; }
-.corner.spade { color: var(--suit-blue); } .corner.coppe { color: var(--suit-red); } .corner.bastoni { color: #1f6e42; } .corner.denari { color: #7d5600; }
-.gamecard .suit { width: 4.6rem; height: 4.6rem; }
+.gamecard .corner { color: #10241a; }
+.art { display: grid; place-items: center; width: 100%; background: var(--paper-2); }
+.art svg { width: 5.4rem; height: 5.4rem; }
+.gamecard { overflow: hidden; }
+.gamecard .art { padding: 1.9rem 0 .9rem; margin-bottom: .35rem; border-bottom: 3px solid var(--ink); }
+.gamecard .from { font-size: .8125rem; line-height: 1.3; font-weight: 700; color: var(--ink-soft); }
+.family { display: grid; gap: .7rem; } .family h3 { font-size: 1.375rem; }
 .gamecard strong { font-family: var(--head); font-weight: 600; font-size: 1.1875rem; line-height: 1.12; text-wrap: balance; }
+.gamecard > :not(.art, .corner) { padding-inline: .75rem; }
 .gamecard .blurb { font-size: .875rem; line-height: 1.3; color: var(--ink-soft); }
 .gamecard .time { margin-top: auto; font-size: .875rem; font-weight: 700; }
 .gamecard[data-dim] { background: var(--cloth-deep); color: var(--on-cloth-soft); box-shadow: none; }
 .gamecard[data-dim] :is(.corner, .blurb) { color: var(--on-cloth-soft); }
-.gamecard[data-dim] .suit { opacity: .35; }
+.gamecard[data-dim] .from { color: var(--on-cloth-soft); }
+.gamecard[data-dim] .art { opacity: .35; }
 .gamecard[aria-pressed="true"] { outline: 4px solid var(--amber); outline-offset: 2px; }
-.deck.small .gamecard { min-height: 0; padding-top: 2rem; }
-.deck.small .suit { width: 3rem; height: 3rem; }
-.deck.small .blurb { display: none; }
+.deck.small .gamecard { min-height: 0; }
+.deck.small .art svg { width: 3.4rem; height: 3.4rem; }
+.deck.small :is(.blurb, .from) { display: none; }
 .deck.small .gamecard[data-dim] .blurb { display: block; }
 @media (hover: hover) { .gamecard:hover { translate: 0 -4px; } }
 .soon { border-top: 2px solid var(--line); padding-top: 1rem; }
@@ -113,6 +120,9 @@ nav { display: flex; justify-content: space-between; }
 .option:has(:focus-visible) { outline: 3px solid var(--on-cloth); outline-offset: 2px; }
 .list { margin-top: .4rem; }
 .list li { display: flex; justify-content: space-between; gap: 1rem; padding: .5rem 0; border-bottom: 1px solid var(--line); }
+.list.two { columns: 2; column-gap: 1.25rem; } .list.two li { break-inside: avoid; gap: .5rem; } .list.two :is(span, strong) { min-width: 0; overflow-wrap: anywhere; }
+.list small { display: block; margin-top: .1rem; font-size: 1rem; line-height: 1.4; color: var(--on-cloth-soft); }
+.list li span:has(small) { font-weight: 700; } .list li small { font-weight: 500; }
 .list li strong { text-align: right; } .list li.bad strong { color: var(--bad-on-cloth); }
 .grid16 { display: grid; grid-template-columns: repeat(4, 1fr); gap: .35rem; }
 .grid16 > * { display: grid; place-items: center; min-height: 58px; padding: .2rem; border: 0; border-radius: 8px; background: var(--paper); color: var(--ink); font-weight: 700; font-size: clamp(.72rem, 3.3vw, 1rem); line-height: 1.1; text-align: center; hyphens: auto; overflow-wrap: anywhere; }
@@ -169,7 +179,7 @@ button.back { min-height: 7rem; }
 .guide { display: grid; gap: 1.6rem; }
 .guide > header { display: flex; align-items: center; gap: 1rem; }
 .guide .tile { flex: none; width: 5rem; height: 6.4rem; display: grid; place-items: center; background: var(--paper); border-radius: var(--r-card); box-shadow: 0 3px 0 var(--cloth-deep); }
-.guide .tile .suit { width: 3.6rem; height: 3.6rem; }
+.guide .tile { overflow: hidden; } .guide .tile .art { height: 100%; } .guide .tile svg { width: 3.9rem; height: 3.9rem; }
 .guide h1 { font-size: clamp(2rem, 9vw, 2.75rem); overflow-wrap: anywhere; }
 .guide h2 { margin-bottom: .6rem; }
 .guide .lead { font-size: 1.1875rem; }
@@ -184,3 +194,37 @@ button.back { min-height: 7rem; }
 .dock.stack { display: grid; gap: .6rem; } .dock.stack .btn.big { font-size: 1.0625rem; }
 .sheet { width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; background: var(--cloth); color: var(--on-cloth); overflow-y: auto; }
 .chosen { display: grid; gap: .75rem; }
+
+/* Scelte con spiegazione */
+.options.wide { grid-template-columns: 1fr; }
+.option small { display: block; margin-top: .15rem; font-size: .9375rem; font-weight: 500; line-height: 1.35; }
+
+/* Carte scoperte */
+.hands { display: grid; gap: .7rem; }
+.hands li { display: grid; gap: .4rem; padding: .6rem .75rem .75rem; border: 2px solid var(--line); border-radius: var(--r-card); }
+.hands li[data-now] { border-color: var(--amber); background: var(--cloth-deep); }
+.hands li[data-off] { opacity: .72; }
+.hands p { display: flex; justify-content: space-between; gap: .75rem; } .hands p span { font-weight: 700; font-variant-numeric: tabular-nums; }
+.hands div { display: flex; flex-wrap: wrap; gap: .35rem; }
+.pc { display: grid; place-items: center; min-width: 2.3rem; height: 3.1rem; padding-inline: .35rem; border-radius: 7px; background: #fff; color: #10241a; font-family: var(--head); font-weight: 700; font-size: 1.375rem; font-variant-numeric: tabular-nums; }
+.pc.mod { background: var(--amber); font-size: 1.125rem; } .pc.save { background: #2457a6; color: #fff; font-size: .9375rem; } .pc.bad { background: var(--suit-red); color: #fff; }
+
+/* Pista */
+.track { display: grid; gap: .6rem; }
+.track svg { display: block; width: 100%; height: auto; touch-action: manipulation; }
+.track .land { fill: #6fae5c; } .track.wild .land { fill: #c9a45c; }
+.track svg text { text-anchor: middle; dominant-baseline: central; font: 700 12px var(--body); fill: #fff; }
+.track .curb, .track .asphalt, .track .patch, .track .lane { fill: none; }
+.track .curb { stroke: #10241a; stroke-width: 51; } .track .asphalt { stroke: #4b5257; stroke-width: 46; } .track.wild .asphalt { stroke: #75492a; }
+.track .patch { stroke-width: 46; } .track .patch.ok { stroke: #1d7a45; } .track .patch.bad { stroke: #b23424; }
+.track .lane { stroke: #fff; stroke-width: 2.6; opacity: .75; } .track .line { stroke: #fff; stroke-width: 4; }
+.track svg .n { opacity: .85; } .track svg .m { font-size: 15px; font-weight: 800; } .track svg .big { font: 700 15px var(--head); fill: #10241a; }
+.tree path { stroke: #5b3a1c; stroke-width: 3; } .tree circle { fill: #2c7440; stroke: #10241a; stroke-width: 1.5; }
+.wild .tree circle { fill: #7f8b3a; }
+.house rect { fill: #fff6e2; stroke: #10241a; stroke-width: 1.5; } .house path { stroke: #10241a; stroke-width: 1.5; stroke-linejoin: round; } .house path:last-child { fill: #7a4b22; }
+.pawn { transition: transform 150ms ease-out; } .pawn circle { fill: #fff; stroke-width: 3.5; } .track svg .pawn text { font-size: 14px; }
+.pawn.c0 circle { stroke: #7b3fb5; } .pawn.c1 circle { stroke: #d2561b; } .pawn.c2 circle { stroke: #0c8577; } .pawn.c3 circle { stroke: #2457a6; } .pawn.c4 circle { stroke: #c02667; } .pawn.c5 circle { stroke: #6b6100; }
+.pawn.mine circle { fill: #ffe9a8; stroke-width: 4.5; }
+.caption { display: flex; align-items: center; gap: .7rem; min-height: 3.4rem; font-weight: 700; font-size: 1.125rem; line-height: 1.3; }
+.die { flex: none; display: grid; place-items: center; width: 2.9rem; height: 2.9rem; border-radius: 10px; background: #fff; color: #10241a; font-family: var(--head); font-size: 1.625rem; }
+.track summary { min-height: 44px; display: flex; align-items: center; font-weight: 700; cursor: pointer; } .track ol { display: grid; gap: .35rem; padding-bottom: .5rem; }

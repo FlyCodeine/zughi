@@ -15,5 +15,8 @@ import { g24 } from "./g24";
 import { g28 } from "./g28";
 import { g33 } from "./g33";
 import { g36 } from "./g36";
+import { g57 } from "./g57";
+import { g58 } from "./g58";
+import { g59 } from "./g59";
 
-export const GAMES: Record<string, Game> = Object.fromEntries([g01, g02, g03, g04, g05, g06, g07, g08, g13, g15, g22, g23, g24, g28, g33, g36].map((g) => [g.id, g]));
+export const GAMES: Record<string, Game> = Object.fromEntries([g01, g02, g03, g04, g05, g06, g07, g08, g13, g15, g22, g23, g24, g28, g33, g36, g57, g58, g59].map((g) => [g.id, g]));

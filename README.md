@@ -10,9 +10,11 @@ Giochi da fare con gli amici nella stessa stanza. Ognuno usa il proprio telefono
 
 ## I giochi
 
-Sedici sono giocabili adesso, da 3 a 99 persone:
+Diciannove sono giocabili adesso, da 3 a 99 persone:
 
-Killer, Lupi e contadini, Impostore, Infiltrato cieco, Luogo segreto, Il mimetico, Domanda sbagliata, Notte di scambi, Parole vietate, Bigliettini, La bomba, Non ho mai, Chi è più probabile che, Il gregge, Minoranza, Missioni segrete.
+Killer, Lupi e contadini, Impostore, Infiltrato cieco, Luogo segreto, Il mimetico, Domanda sbagliata, Notte di scambi, Parole vietate, Bigliettini, La bomba, Non ho mai, Chi è più probabile che, Il gregge, Minoranza, Missioni segrete, Sette diverse, Lingua inventata, Palio dei balordi.
+
+Sotto ogni gioco c'è scritto a quale gioco si ispira. Zughi non è collegato ai loro editori.
 
 Altri 40 sono già progettati in [docs/SPECIFICA.md](docs/SPECIFICA.md).
 
@@ -67,5 +69,7 @@ npm run deploy
 Rientra nel piano gratuito di Cloudflare Workers. I tavoli si cancellano dopo sei ore di inattività.
 
 ## Come è nato
+
+Il motore del Palio dei balordi (`src/core/corsa`) deriva da [magical-athlete](https://github.com/pedestrian6/magical-athlete) di pedestrian6, licenza MIT inclusa nella cartella.
 
 Idea, scelta dei giochi e direzione del prodotto sono mie. Il codice è stato scritto con [Claude Code](https://claude.com/claude-code) su mie indicazioni.

@@ -25,7 +25,8 @@
   "voice": "M",
   "phase": "1",
   "blurb": "Il villaggio vota di giorno, i lupi agiscono di notte.",
-  "family": "ruoli"
+  "family": "ruoli",
+  "from": "Lupus in Fabula"
  },
  {
   "id": "G03",
@@ -53,7 +54,8 @@
   "voice": "M",
   "phase": "2",
   "blurb": "Due parole simili, nessuna certezza sul proprio ruolo.",
-  "family": "ruoli"
+  "family": "ruoli",
+  "from": "Undercover"
  },
  {
   "id": "G05",
@@ -67,7 +69,8 @@
   "voice": "M",
   "phase": "2",
   "blurb": "Fai domande senza rivelare dove ti trovi.",
-  "family": "ruoli"
+  "family": "ruoli",
+  "from": "Spyfall"
  },
  {
   "id": "G06",
@@ -81,7 +84,8 @@
   "voice": "M",
   "phase": "1",
   "blurb": "Sedici parole in vista, una sola da proteggere.",
-  "family": "ruoli"
+  "family": "ruoli",
+  "from": "The Chameleon"
  },
  {
   "id": "G07",
@@ -109,7 +113,8 @@
   "voice": "M",
   "phase": "2",
   "blurb": "I ruoli cambiano di mano mentre dormite.",
-  "family": "ruoli"
+  "family": "ruoli",
+  "from": "One Night Ultimate Werewolf"
  },
  {
   "id": "G09",
@@ -123,7 +128,8 @@
   "voice": "M",
   "phase": "3",
   "blurb": "Vota la squadra e scopri se puoi fidarti.",
-  "family": "ruoli"
+  "family": "ruoli",
+  "from": "The Resistance"
  },
  {
   "id": "G10",
@@ -137,7 +143,8 @@
   "voice": "A",
   "phase": "3",
   "blurb": "Scambia delegati per riunire o separare due figure chiave.",
-  "family": "ruoli"
+  "family": "ruoli",
+  "from": "Two Rooms and a Boom"
  },
  {
   "id": "G11",
@@ -151,7 +158,8 @@
   "voice": "M",
   "phase": "3",
   "blurb": "Qualcuno vi aiuta un po’ troppo a indovinare.",
-  "family": "ruoli"
+  "family": "ruoli",
+  "from": "Insider"
  },
  {
   "id": "G12",
@@ -165,7 +173,8 @@
   "voice": "M",
   "phase": "3",
   "blurb": "Disegna un tratto senza svelare il soggetto.",
-  "family": "ruoli"
+  "family": "ruoli",
+  "from": "A Fake Artist Goes to New York"
  },
  {
   "id": "G13",
@@ -179,7 +188,8 @@
   "voice": "A",
   "phase": "2",
   "blurb": "Fai indovinare evitando cinque parole.",
-  "family": "parole"
+  "family": "parole",
+  "from": "Taboo"
  },
  {
   "id": "G14",
@@ -207,7 +217,8 @@
   "voice": "A",
   "phase": "2",
   "blurb": "Gli stessi biglietti tornano con tre vincoli diversi.",
-  "family": "parole"
+  "family": "parole",
+  "from": "Time's Up!"
  },
  {
   "id": "G16",
@@ -221,7 +232,8 @@
   "voice": "M",
   "phase": "3",
   "blurb": "Collega più parole senza attivare la casella fatale.",
-  "family": "parole"
+  "family": "parole",
+  "from": "Codenames"
  },
  {
   "id": "G17",
@@ -235,7 +247,8 @@
   "voice": "B",
   "phase": "3",
   "blurb": "Aiuta chi indovina, evitando gli indizi degli altri.",
-  "family": "parole"
+  "family": "parole",
+  "from": "Just One"
  },
  {
   "id": "G18",
@@ -249,7 +262,8 @@
   "voice": "M",
   "phase": "3",
   "blurb": "Un indizio deve indicare un punto tra due estremi.",
-  "family": "parole"
+  "family": "parole",
+  "from": "Wavelength"
  },
  {
   "id": "G19",
@@ -263,7 +277,8 @@
   "voice": "B",
   "phase": "3",
   "blurb": "Alterna frasi e disegni fino alla rivelazione.",
-  "family": "parole"
+  "family": "parole",
+  "from": "Telestrations"
  },
  {
   "id": "G20",
@@ -277,7 +292,8 @@
   "voice": "B",
   "phase": "3",
   "blurb": "Fai passare per vera la tua definizione.",
-  "family": "parole"
+  "family": "parole",
+  "from": "Balderdash"
  },
  {
   "id": "G21",
@@ -305,7 +321,8 @@
   "voice": "A",
   "phase": "1",
   "blurb": "Rispondi e passa il telefono prima dello scadere.",
-  "family": "parole"
+  "family": "parole",
+  "from": "Tic Tac Boum"
  },
  {
   "id": "G23",
@@ -389,7 +406,8 @@
   "voice": "B",
   "phase": "2",
   "blurb": "Prevedi la risposta più comune e schiva la pecora nera.",
-  "family": "compagnia"
+  "family": "compagnia",
+  "from": "Herd Mentality"
  },
  {
   "id": "G29",
@@ -417,7 +435,8 @@
   "voice": "M",
   "phase": "3",
   "blurb": "Rilancia o contesta una stima sui dadi nascosti.",
-  "family": "bluff"
+  "family": "bluff",
+  "from": "Perudo"
  },
  {
   "id": "G31",
@@ -431,7 +450,8 @@
   "voice": "B",
   "phase": "3",
   "blurb": "Giocate i numeri in ordine senza comunicare.",
-  "family": "bluff"
+  "family": "bluff",
+  "from": "The Mind"
  },
  {
   "id": "G32",
@@ -445,7 +465,8 @@
   "voice": "B",
   "phase": "3",
   "blurb": "Stima una quantità e punta sulla proposta più vicina.",
-  "family": "bluff"
+  "family": "bluff",
+  "from": "Wits & Wagers"
  },
  {
   "id": "G33",
@@ -501,7 +522,8 @@
   "voice": "M",
   "phase": "2",
   "blurb": "Svolgi tre incarichi sotto gli occhi degli altri.",
-  "family": "gruppi"
+  "family": "gruppi",
+  "from": "Don't Get Got!"
  },
  {
   "id": "G37",
@@ -782,5 +804,50 @@
   "phase": "N",
   "blurb": "Fai attraversare la sala a un impulso senza parlare.",
   "family": "nuovi"
+ },
+ {
+  "id": "G57",
+  "title": "Sette diverse",
+  "min": 3,
+  "ideal": 5,
+  "max": 12,
+  "time": "15–25",
+  "phones": "1T/TT",
+  "space": "seduti",
+  "voice": "B",
+  "phase": "3",
+  "blurb": "Pesca ancora o fermati, prima che esca un doppione.",
+  "family": "tavolo",
+  "from": "Flip 7"
+ },
+ {
+  "id": "G58",
+  "title": "Lingua inventata",
+  "min": 3,
+  "ideal": 5,
+  "max": 8,
+  "time": "25–45",
+  "phones": "TT",
+  "space": "seduti",
+  "voice": "M",
+  "phase": "3",
+  "blurb": "Create una lingua da zero e fatevi capire usando solo quella.",
+  "family": "parole",
+  "from": "Creolingo"
+ },
+ {
+  "id": "G59",
+  "title": "Palio dei balordi",
+  "min": 3,
+  "ideal": 5,
+  "max": 6,
+  "time": "20–40",
+  "phones": "TT",
+  "space": "seduti",
+  "voice": "B",
+  "phase": "3",
+  "blurb": "Una corsa di personaggi assurdi, ognuno con un potere scorretto.",
+  "family": "tavolo",
+  "from": "Magico Atleta"
  }
 ]

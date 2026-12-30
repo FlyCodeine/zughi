@@ -1,6 +1,8 @@
+import type { ReactNode } from "react";
+
 /** I quattro semi delle carte italiane, uno per famiglia di giochi. */
 export type Suit = "spade" | "bastoni" | "coppe" | "denari";
-export const SUIT: Record<string, Suit> = { ruoli: "spade", parole: "bastoni", compagnia: "coppe", bluff: "denari", gruppi: "denari", nuovi: "denari" };
+export const SUIT: Record<string, Suit> = { ruoli: "spade", parole: "bastoni", compagnia: "coppe", bluff: "denari", gruppi: "denari", nuovi: "denari", tavolo: "denari" };
 
 export function SuitArt({ suit }: { suit: Suit }) {
   const ink = "var(--ink)";
@@ -35,6 +37,58 @@ export function SuitArt({ suit }: { suit: Suit }) {
     </svg>
   );
 }
+
+const A = "var(--amber)", R = "var(--suit-red)", B = "var(--suit-blue)", V = "var(--suit-green)", W = "#fff", K = "#10241a", P = "#f6c9a8";
+
+/** Un disegno per gioco, con lo stesso tratto. Il secondo valore è il colore del riquadro. */
+const ART: Record<string, [string, ReactNode]> = {
+  // Occhiolino
+  G01: ["#f7c6c0", <><circle cx="32" cy="33" r="23" fill={P} /><path d="M9 30 C10 12 22 6 32 6 C42 6 54 12 55 30 C46 22 20 20 9 30 Z" fill={K} /><circle cx="23" cy="33" r="3" fill={K} /><path d="M37 34 C40 30 45 30 48 34" /><path d="M22 45 C28 51 38 51 43 43" /></>],
+  // Lupo e luna
+  G02: ["#c9d3ea", <><circle cx="46" cy="17" r="11" fill={A} /><path d="M12 58 L15 30 L10 14 L23 23 H33 L45 14 L41 31 L52 40 L43 46 L33 46 L38 58 Z" fill="#7b8794" /><circle cx="33" cy="32" r="2.4" fill={A} /><path d="M52 40 L46 40" strokeWidth="4" /></>],
+  // Maschera
+  G03: ["#d9cdf0", <><path d="M6 20 C18 14 27 17 32 20 C37 17 46 14 58 20 C59 38 48 46 40 44 C35 43 34 38 32 38 C30 38 29 43 24 44 C16 46 5 38 6 20 Z" fill={R} /><path d="M14 28 C18 23 24 25 26 31 C21 34 16 33 14 28 Z M50 28 C46 23 40 25 38 31 C43 34 48 33 50 28 Z" fill={W} /><path d="M10 40 L5 56 M54 40 L59 56" /></>],
+  // Benda sugli occhi
+  G04: ["#cfe6d6", <><circle cx="30" cy="34" r="22" fill={P} /><path d="M8 27 C20 22 42 22 52 28 L51 39 C40 34 20 34 9 39 Z" fill={B} /><path d="M51 32 L61 25 L58 34 L62 42 L51 36" fill={B} /><path d="M24 48 H36" /></>],
+  // Segnaposto
+  G05: ["#fbe3a8", <><path d="M4 48 L20 40 L42 47 L60 39 V56 L42 62 L20 56 L4 62 Z" fill={V} /><path d="M20 40 V56 M42 47 V62" /><path d="M32 47 C20 32 17 27 17 20 A15 15 0 0 1 47 20 C47 27 44 32 32 47 Z" fill={R} /><path d="M28 16 C28 10 37 10 37 16 C37 20 32 20 32 25 M32 29 V29.5" stroke={W} strokeWidth="3.4" /></>],
+  // Camaleonte
+  G06: ["#d6ecc3", <><path d="M4 50 H60" stroke="#7a4b22" strokeWidth="6" /><path d="M12 46 C12 26 26 18 38 20 C40 12 54 14 57 27 C52 33 47 32 43 34 C42 42 38 46 34 46 Z" fill={V} /><circle cx="46" cy="23" r="5" fill={A} /><circle cx="47" cy="23" r="1.6" fill={K} /><path d="M12 46 C2 44 3 30 11 32 C16 33 14 40 10 38" /><path d="M22 28 L26 34 M31 24 L34 31" stroke={A} /></>],
+  // Fumetti in disaccordo
+  G07: ["#cfe0f7", <><path d="M4 8 H40 V32 H20 L12 41 V32 H4 Z" fill={W} /><path d="M17 16 C17 11 27 11 27 16 C27 20 22 19 22 23 M22 27 V27.5" strokeWidth="3" /><path d="M26 38 H60 V56 H54 V63 L46 56 H26 Z" fill={R} /><path d="M37 42 L48 52 M48 42 L37 52" stroke={W} strokeWidth="3.4" /></>],
+  // Due carte che si scambiano
+  G08: ["#c4c9e6", <><rect x="7" y="17" width="22" height="32" rx="3" fill={B} transform="rotate(-9 18 33)" /><rect x="35" y="17" width="22" height="32" rx="3" fill={W} transform="rotate(9 46 33)" /><path d="M49 27 A7 7 0 1 0 49 40 A6 6 0 0 1 49 27 Z" fill={A} /><path d="M18 11 C26 3 38 3 45 10 M45 10 L45 3 M45 10 L38 10 M46 55 C38 63 26 63 19 56 M19 56 V63 M19 56 H26" /></>],
+  // Bocca chiusa dalla zip
+  G13: ["#f9cfd9", <><path d="M6 32 C16 14 26 18 32 23 C38 18 48 14 58 32 C46 50 18 50 6 32 Z" fill={R} /><path d="M8 32 H56" strokeWidth="7" /><path d="M10 32 H54" stroke={A} strokeWidth="3.4" strokeDasharray="2.6 3.6" strokeLinecap="butt" /><path d="M46 28 H53 V44 H46 Z" fill={A} /></>],
+  // Cappello con i biglietti
+  G15: ["#fce0b5", <><path d="M20 8 L31 5 L35 23 L23 25 Z" fill={W} /><path d="M37 4 L49 9 L43 25 L33 22 Z" fill={A} /><path d="M12 24 H52 L47 53 C40 57 24 57 17 53 Z" fill={K} /><path d="M14 36 H50 L49 43 H15 Z" fill={R} /><ellipse cx="32" cy="25" rx="26" ry="5" fill={K} /></>],
+  // Bomba
+  G22: ["#ffd0a6", <><circle cx="28" cy="38" r="21" fill={K} /><path d="M36 14 L46 20 L42 27 L32 20 Z" fill="#5a6b62" /><path d="M42 17 C45 9 52 9 54 14" stroke="#7a4b22" strokeWidth="3.4" /><path d="M55 6 V11 M61 12 L56 14 M60 21 L56 17 M49 5 L52 10" stroke={R} strokeWidth="3" /><path d="M16 34 C17 28 21 25 25 25" stroke={W} strokeWidth="3.4" /></>],
+  // Mano alzata
+  G23: ["#cdebe6", <><path d="M18 60 V46 L8 33 C6 29 11 26 14 30 L19 36 V13 C19 8 26 8 26 13 V30 V8 C26 3 33 3 33 8 V30 V11 C33 6 40 6 40 11 V32 V18 C40 13 47 13 47 18 V44 C47 52 43 54 43 60 Z" fill={P} /><path d="M14 56 H48 V63 H14 Z" fill={B} /></>],
+  // Coppa con corona di voti
+  G24: ["#fdeaa0", <><path d="M18 8 H46 V22 C46 33 39 38 32 38 C25 38 18 33 18 22 Z" fill={A} /><path d="M18 13 H8 C8 24 13 28 19 28 M46 13 H56 C56 24 51 28 45 28" /><path d="M29 38 H35 V48 H29 Z" fill={A} /><path d="M18 48 H46 V58 H18 Z" fill={R} /><path d="M32 13 L34.6 19 L41 19.5 L36 23.6 L37.6 30 L32 26.6 L26.4 30 L28 23.6 L23 19.5 L29.4 19 Z" fill={W} strokeWidth="1.6" /></>],
+  // Pecora
+  G28: ["#cdeac0", <><path d="M22 48 V60 M42 48 V60" strokeWidth="5" /><path d="M14 45 C4 43 4 30 13 28 C12 17 25 13 31 19 C38 11 52 16 50 27 C60 30 59 44 49 45 C44 53 34 52 31 48 C27 53 17 52 14 45 Z" fill={W} /><ellipse cx="15" cy="33" rx="8" ry="10" fill={K} /><circle cx="13" cy="31" r="1.8" fill={W} strokeWidth="0" /><path d="M21 26 L28 25" strokeWidth="5" /></>],
+  // Due gruppi, il piccolo resta in piedi
+  G33: ["#d3daf5", <>{[[8, 44], [18, 40], [28, 44]].map(([x, y]) => <g key={x}><circle cx={x + 2} cy={y - 7} r="5" fill="#9aa7b0" /><path d={`M${x - 5} ${y + 13} C${x - 5} ${y - 3} ${x + 9} ${y - 3} ${x + 9} ${y + 13} Z`} fill="#9aa7b0" /></g>)}<path d="M39 60 H61 V34 H39 Z" fill={A} /><circle cx="50" cy="13" r="6" fill={R} /><path d="M41 34 C41 18 59 18 59 34 Z" fill={R} /><path d="M50 41 V53 M46 45 L50 41" strokeWidth="3" /></>],
+  // Busta segreta
+  G36: ["#f3d2b3", <><path d="M5 16 H59 V52 H5 Z" fill={W} /><path d="M5 16 L32 37 L59 16" fill="#f4ead8" /><path d="M5 52 L25 32 M59 52 L39 32" /><circle cx="32" cy="38" r="9" fill={R} /><path d="M28.5 38 L31 41 L36 35.5" stroke={W} strokeWidth="3" /></>],
+  // Ventaglio di carte con il sette
+  G57: ["#b9e3f2", <><rect x="8" y="17" width="25" height="37" rx="4" fill={R} transform="rotate(-20 20 36)" /><rect x="31" y="17" width="25" height="37" rx="4" fill={A} transform="rotate(20 44 36)" /><rect x="18" y="9" width="28" height="42" rx="4" fill={W} /><path d="M25 20 H39 L30 41" stroke={B} strokeWidth="5" /></>],
+  // Due fumetti con segni inventati
+  G58: ["#f2c79d", <><path d="M8 62 C6 40 10 14 32 5 C54 14 58 40 56 62 Z" fill="#a9754a" /><path d="M20 62 C19 44 22 30 32 25 C42 30 45 44 44 62 Z" fill={K} /><path d="M32 60 C23 60 24 50 30 44 C30 50 34 48 33 41 C41 47 42 60 32 60 Z" fill={A} /><path d="M17 21 L21 16 L24 22 M41 14 V21 M38 17.5 H44 M13 36 A3 3 0 1 0 13.1 36 M49 32 L53 38 M53 32 L49 38" stroke={W} /></>],
+  // Traguardo e lumaca in corsa
+  G59: ["#ffd3e0", <><path d="M8 4 V34" strokeWidth="3.4" /><path d="M8 5 H36 V21 H8 Z" fill={W} /><path d="M8 5 H15 V10.300 H8 Z M22 5 H29 V10.300 H22 Z M15 10.300 H22 V15.600 H15 Z M29 10.300 H36 V15.600 H29 Z M8 15.600 H15 V21 H8 Z M22 15.600 H29 V21 H22 Z" fill={K} strokeWidth="0" /><path d="M10 58 C10 50 20 50 26 50 H46 C46 42 46 36 51 35 C59 34 60 44 56 52 C54 58 50 59 44 59 Z" fill={A} /><circle cx="30" cy="42" r="14" fill={R} /><path d="M30 42 C30 38 36 39 35 44 C34 49 24 49 23 42 C23 35 32 32 38 37" /><path d="M52 35 L50 26 M56 36 L59 28 M4 46 H10 M2 53 H8" /></>],
+};
+
+/** Il riquadro illustrato di un gioco. Chi non ha ancora un disegno usa il seme della famiglia. */
+export function GameArt({ id, family }: { id: string; family: string }) {
+  const a = ART[id];
+  if (!a) return <span className="art"><SuitArt suit={SUIT[family]} /></span>;
+  return <span className="art" style={{ background: a[0] }}><svg viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke={K} strokeWidth="2.4" strokeLinejoin="round" strokeLinecap="round">{a[1]}</svg></span>;
+}
+export const DRAWN = Object.keys(ART);
 
 export function Icon({ name }: { name: "back" | "close" | "menu" | "check" | "eye" | "cover" | "minus" | "plus" | "off" }) {
   const p: Record<string, string> = {

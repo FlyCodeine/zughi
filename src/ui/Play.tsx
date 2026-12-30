@@ -26,11 +26,11 @@ function Choose({ b, onAct }: { b: Extract<Block, { t: "choose" }>; onAct: OnAct
     <fieldset className="choose">
       {b.prompt && <legend>{b.prompt}</legend>}
       {b.options.length > 15 && <label className="field">Cerca un nome<input value={q} onChange={(e) => setQ(e.target.value)} /></label>}
-      <div className="options">
+      <div className={`options${b.options.some((o) => o.sub) ? " wide" : ""}`}>
         {list.map((o) => (
           <label key={o.id} className="option">
             <input type="radio" name={id} checked={sel === o.id} onChange={() => setSel(o.id)} />
-            <span>{o.label}</span><Icon name="check" />
+            <span>{o.label}{o.sub && <small>{o.sub}</small>}</span><Icon name="check" />
           </label>
         ))}
       </div>
@@ -74,6 +74,86 @@ function Clues({ b }: { b: Extract<Block, { t: "clues" }> }) {
   );
 }
 
+function Hands({ b }: { b: Extract<Block, { t: "hands" }> }) {
+  return (
+    <ul className="hands">{b.rows.map((r) => (
+      <li key={r.name} data-now={r.now ? "" : undefined} data-off={r.off ? "" : undefined}>
+        <p><strong>{r.name}</strong>{r.note && <span>{r.note}</span>}</p>
+        <div>{r.cards.length ? r.cards.map((c, i) => <span key={i} className={`pc ${c.tone}`}>{c.label}</span>) : <span className="soft">Ancora nessuna carta</span>}</div>
+      </li>
+    ))}</ul>
+  );
+}
+
+/** La strada: cinque rettilinei uniti da curve. Le caselle stanno a distanza uguale lungo il percorso. */
+const RAD = 35, LONG = 242, LEFT = 59, FIRST = 34, ROAD = 46, BEND = LONG + Math.PI * RAD, ALL = LONG * 5 + Math.PI * RAD * 4, START = 30;
+function road(s: number) {
+  const row = Math.min(4, Math.max(0, Math.floor(s / BEND))), u = s - row * BEND, dir = row % 2 ? -1 : 1, y = FIRST + row * RAD * 2;
+  if (u <= LONG || row === 4) return { x: dir > 0 ? LEFT + u : LEFT + LONG - u, y, tx: dir, ty: 0 };
+  const a = (u - LONG) / RAD;
+  return { x: (dir > 0 ? LEFT + LONG : LEFT) + dir * RAD * Math.sin(a), y: y + RAD - RAD * Math.cos(a), tx: dir * Math.cos(a), ty: Math.sin(a) };
+}
+const along = (n: number, end: number) => START + (n * (ALL - START - 20)) / end;
+function stretch(from: number, to: number) {
+  const n = Math.max(1, Math.ceil((to - from) / 4));
+  return Array.from({ length: n + 1 }, (_, i) => { const p = road(from + ((to - from) * i) / n); return `${i ? "L" : "M"}${p.x.toFixed(1)} ${p.y.toFixed(1)}`; }).join("");
+}
+const WAY = stretch(0, ALL);
+const TREES = [[96, 69], [150, 69], [214, 69], [150, 139], [262, 139], [100, 209], [186, 209], [240, 209], [92, 279], [196, 279]];
+const HOUSES = [[24, 78, "#c1432f"], [336, 134, "#2457a6"], [24, 214, "#e8b13d"]] as const;
+
+type Frame = { step: number; at: Record<string, number>; out: string[]; wait: number };
+/** Una mossa diventa un passo per casella; chi si teletrasporta salta e basta. */
+function frames(b: Extract<Block, { t: "track" }>): Frame[] {
+  let at = Object.fromEntries(b.pawns.map((p) => [p.id, p.at])), out = b.pawns.filter((p) => p.out).map((p) => p.id);
+  const list: Frame[] = [{ step: 0, at, out, wait: 350 }];
+  b.steps.forEach((s, i) => {
+    if (s.id && s.to !== undefined) {
+      const dir = Math.sign(s.to - at[s.id]);
+      if (dir && !s.jump) for (let n = at[s.id] + dir; n !== s.to; n += dir) list.push({ step: i + 1, at: (at = { ...at, [s.id]: n }), out, wait: 150 });
+      at = { ...at, [s.id]: s.to };
+    }
+    if (s.id && s.out) out = [...out, s.id];
+    list.push({ step: i + 1, at, out, wait: 800 });
+  });
+  return list;
+}
+
+function Track({ b }: { b: Extract<Block, { t: "track" }> }) {
+  const [film] = useState(() => frames(b)), last = film.length - 1, end = b.spaces.length - 1;
+  const [k, set] = useState(() => (matchMedia("(prefers-reduced-motion: reduce)").matches ? last : 0));
+  useEffect(() => { if (k >= last) return; const id = setTimeout(() => set(k + 1), film[k].wait); return () => clearTimeout(id); }, [k, last, film]);
+  const { at, out, step } = film[k], now = b.steps[step - 1], die = b.steps.slice(0, step).findLast((s) => s.die)?.die, on = b.pawns.filter((p) => !out.includes(p.id)), gap = along(1, end) - along(0, end);
+  const label = (n: number) => (n === 0 ? "partenza" : n >= end ? "traguardo" : `casella ${n}`), flag = road(along(end - 0.5, end));
+  return (
+    <section className={`track${b.wild ? " wild" : ""}`}>
+      <svg viewBox="0 0 360 348" role="img" aria-label={`Pista. ${b.pawns.map((p) => `${p.name}: ${out.includes(p.id) ? "fuori" : label(at[p.id])}`).join(". ")}`} onClick={() => set(last)}>
+        <rect className="land" width="360" height="348" rx="16" />
+        {TREES.map(([x, y]) => <g key={`${x}-${y}`} className="tree" transform={`translate(${x} ${y})`}><path d="M0 3 V9" /><circle cy="-1" r="6.5" /></g>)}
+        {HOUSES.map(([x, y, c]) => <g key={x + y} className="house" transform={`translate(${x} ${y})`}><rect x="-10" y="-4" width="20" height="14" /><path d="M-13 -3 L0 -14 L13 -3 Z" fill={c} /><path d="M-2.500 10 V3 H2.500 V10" /></g>)}
+        <path className="curb" d={stretch(-3, ALL + 3)} /><path className="asphalt" d={WAY} />
+        {b.spaces.map((s) => s.tone && <path key={s.n} className={`patch ${s.tone}`} d={stretch(along(s.n - 0.5, end), along(s.n + 0.5, end))} />)}
+        <path className="lane" d={stretch(along(0.5, end) - 7, along(end - 0.5, end))} strokeDasharray={`14 ${gap - 14}`} />
+        {b.spaces.slice(1, end).map((s) => { const p = road(along(s.n, end)); return <text key={s.n} x={p.x} y={p.y} className={s.mark ? "m" : "n"}>{s.mark ?? s.n}</text>; })}
+        <path className="line" d={(() => { const p = road(along(0.5, end)); return `M${p.x} ${p.y - ROAD / 2} V${p.y + ROAD / 2}`; })()} />
+        {Array.from({ length: 12 }, (_, i) => <rect key={i} x={flag.x + (i % 2) * 7.7} y={flag.y - ROAD / 2 + Math.floor(i / 2) * 7.67} width="7.7" height="7.67" fill={(i + Math.floor(i / 2)) % 2 ? "#10241a" : "#fff"} />)}
+        <text x="28" y={FIRST} className="big">Via</text><text x="332" y={FIRST + RAD * 8} className="big">Arrivo</text>
+        {on.map((p) => {
+          const mates = on.filter((x) => at[x.id] === at[p.id]), i = mates.indexOf(p), c = road(along(at[p.id], end));
+          // In fila per due di traverso alla strada, per non coprirsi.
+          const cols = Math.ceil(mates.length / 2), u = (Math.floor(i / 2) - (cols - 1) / 2) * (cols > 2 ? 19 : 24), v = mates.length === 1 || (i === mates.length - 1 && i % 2 === 0) ? 0 : i % 2 ? 11.5 : -11.5;
+          return (
+            <g key={p.id} className={`pawn c${p.color}${p.mine ? " mine" : ""}`} style={{ transform: `translate(${c.x + c.tx * u - c.ty * v}px, ${c.y + c.ty * u + c.tx * v}px)` }}>
+              <circle r="11.5" /><text y="1">{p.symbol}</text>
+            </g>);
+        })}
+      </svg>
+      <p className="caption" aria-live="polite">{die && <span className="die" aria-label={`Dado: ${die}`}>{die}</span>}<span>{now?.text ?? "Pronti."}</span></p>
+      {b.steps.length > 1 && k >= last && <details><summary>Rileggi cos'è successo</summary><ol>{b.steps.map((s, i) => <li key={i}>{s.text}</li>)}</ol></details>}
+    </section>
+  );
+}
+
 /** Se il pulsante chiede conferma, il primo tocco mostra la domanda e il secondo agisce. */
 function Press({ x, onAct }: { x: Extract<Block, { t: "buttons" }>["items"][number]; onAct: OnAct }) {
   const [sure, set] = useState(false);
@@ -90,9 +170,11 @@ export function Blocks({ blocks, onAct, error }: { blocks: Block[]; onAct: OnAct
       case "grid": return <div key={k} className="grid16">{b.words.map((w, j) => b.k ? <button key={w} onClick={() => onAct({ k: b.k!, v: String(j) })}>{w}</button> : <span key={w}>{w}</span>)}</div>;
       case "choose": return <Choose key={k} b={b} onAct={onAct} />;
       case "input": return <Input key={k} b={b} onAct={onAct} error={error} />;
+      case "hands": return <Hands key={k} b={b} />;
+      case "track": return <Track key={k} b={b} />;
       case "clues": return <Clues key={k} b={b} />;
       case "buttons": return <div key={k} className="row">{b.items.map((x) => <Press key={x.label} x={x} onAct={onAct} />)}</div>;
-      case "list": return <section key={k}>{b.title && <h3>{b.title}</h3>}<ul className="list">{b.items.map((x, j) => <li key={j} className={x.tone}><span>{x.name}</span>{x.note && <strong>{x.note}</strong>}</li>)}</ul></section>;
+      case "list": return <section key={k}>{b.title && <h3>{b.title}</h3>}<ul className={`list${b.two ? " two" : ""}`}>{b.items.map((x, j) => <li key={j} className={x.tone}><span>{x.name}{x.sub && <small>{x.sub}</small>}</span>{x.note && <strong>{x.note}</strong>}</li>)}</ul></section>;
     }
   })}</>;
 }

@@ -432,6 +432,15 @@ Fai scommettere due persone su qualcosa, senza soldi in palio.
 Fai parlare qualcuno in rima per almeno due frasi.
 `];
 
+/** Lingua inventata: concetti da spiegare, dal più concreto al più astratto. */
+const G58 = [`
+Pioggia, Pesce, Letto, Coltello, Neve, Sedia, Uovo, Scarpa, Luna, Cane, Pane, Porta, Fiore, Coperta, Barca, Miele, Specchio, Ombrello, Bambino, Serpente, Montagna, Cucchiaio, Latte, Uccello, Finestra, Chiave, Formaggio, Cappello, Zanzara, Ponte, Candela, Mela, Vento, Tetto, Zuppa, Ragno, Isola, Tamburo, Sapone, Gallina
+`, `
+Dormire, Litigare, Rubare, Cucinare, Nuotare, Regalare, Nascondersi, Ballare, Cadere, Ridere, Sognare, Costruire, Perdersi, Baciare, Aspettare, Lavarsi, Cantare, Inseguire, Dimenticare, Tagliare, Vicino di casa, Medico, Capo, Ladro, Nonna, Festa, Mercato, Inverno, Malattia, Viaggio, Cuoco, Nemico, Matrimonio, Compleanno, Scuola, Fame, Sete, Stanchezza, Silenzio, Puzza
+`, `
+Vergogna, Fortuna, Bugia, Segreto, Gelosia, Noia, Coraggio, Vendetta, Promessa, Libertà, Errore, Domani, Debito, Nostalgia, Destino, Scusa, Fretta, Dubbio, Amicizia, Avarizia, Superstizione, Invidia, Pazienza, Sorpresa, Pigrizia, Orgoglio, Fiducia, Tradizione, Moda, Eco, Ombra, Infinito, Nostra lingua, Traduzione, Proverbio, Barzelletta, Pettegolezzo, Imbarazzo, Speranza, Solitudine
+`];
+
 const places = rows(G05).map((r) => split(r, ":")[0]);
 
 export const seconda = [
@@ -445,4 +454,5 @@ export const seconda = [
   ...cards("G15", rows(G15).flatMap((r) => split(r, ",")), (word) => ({ word })),
   ...cards("G28", rows(G28), (text) => ({ text })),
   ...G36.flatMap((s, i) => cards(`G36-${i + 1}`, rows(s), (text) => ({ text }))),
+  ...G58.flatMap((s, i) => cards(`G58-${i + 1}`, split(s, ","), (word) => ({ word }))),
 ];
