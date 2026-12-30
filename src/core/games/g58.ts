@@ -88,7 +88,7 @@ function finish(g: G, ctx: Ctx) {
   }, ctx);
 }
 
-const book = (g: G): Block => ({ t: "list", two: true, title: "Dizionario della tribù", items: [...d(g).dict].sort((a, b) => a.mean.localeCompare(b.mean, "it")).map((w) => ({ name: cap(w.mean), note: w.sound })) });
+const book = (g: G): Block => ({ t: "list", two: true, title: "Dizionario della tribù", items: [...d(g).dict].sort((a, b) => a.sound.localeCompare(b.sound, "it")).map((w) => ({ name: cap(w.sound), note: w.mean.toLowerCase() })) });
 const pending = (g: G) => g.players.filter((p) => d(g).todo[p].length);
 
 function closeBase(g: G, ctx: Ctx) {

@@ -159,6 +159,36 @@ describe("regole della seconda ondata", () => {
     all(y);
     expect(h.g().result!.title).toBe("Vince il gruppo");
   });
+  it("Notte di scambi: «Ho fatto» fa ripartire la voce, ma aspetta tutti i chiamati", () => {
+    let early = 0, absent = new Set<number>();
+    for (let s = 0; s < 60; s++) {
+      const t = table(6), rnd = seeded(s); let now = 1000;
+      const ctx = () => T.makeCtx(t, now, rnd), phase = () => `${t.g!.mid}.${t.g!.pn}`;
+      T.startGame(t, "G08", {}, ctx());
+      for (const p of t.g!.players) T.act(t, p, phase(), { k: "ack" }, ctx());
+      while (["DOWN", "SLOT"].includes(t.g!.phase)) {
+        const g = t.g!, D = g.d;
+        if (g.phase === "SLOT") {
+          const role = D.slots[D.at], called = g.players.filter((p) => D.init[p] === role), full = g.deadline!;
+          for (const p of g.players) expect(T.viewFor(t, p, now)!.deadline).toBeNull();
+          if (!called.length) absent.add(full - g.opensAt);
+          for (const p of g.players) if (!called.includes(p)) expect(() => T.act(t, p, phase(), { k: "over" }, ctx())).toThrow();
+          now += 9000;
+          called.forEach((p, i) => {
+            if (role === "veggente" || (role === "lupo" && called.length === 1)) { expect(() => T.act(t, p, phase(), { k: "over" }, ctx())).toThrow(); T.act(t, p, phase(), { k: "do", v: role === "lupo" ? "c1" : "c1c2" }, ctx()); }
+            else if (role === "ladro" || role === "piantagrane") { T.act(t, p, phase(), { k: "do", v: "none" }, ctx()); return; }
+            expect(g.deadline).toBe(full);
+            T.act(t, p, phase(), { k: "over" }, ctx());
+            if (i < called.length - 1) expect(g.deadline).toBe(full);
+          });
+          if (called.length) { expect(g.deadline).toBe(now + 2000); early++; }
+        }
+        now = Math.max(now, g.deadline!); T.tick(t, ctx());
+      }
+      expect(t.g!.phase).toBe("DAWN");
+    }
+    expect(early).toBeGreaterThan(100); expect(absent.size).toBeGreaterThan(5);
+  });
   it("Notte di scambi: mazzo ed esiti", () => {
     for (let n = 3; n <= 10; n++) expect(deck08(n)).toHaveLength(n + 3);
     expect(deck08(9).filter((r) => r === "lupo")).toHaveLength(3);

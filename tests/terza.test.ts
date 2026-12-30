@@ -85,7 +85,20 @@ describe("Lingua inventata", () => {
       const g = t.g!, D = g.d;
       if (!["CHOOSE", "NAME", "TALK"].includes(g.phase)) return;
       const m = D.order[D.turn % D.order.length];
-      for (const p of [...g.players, "x"]) if (p !== m) for (const w of D.offer) expect(JSON.stringify(T.show(t, p, now))).not.toContain(`"${w}"`);
+      for (const p of [...g.players, "x"]) if (p !== m) for (const w of D.offer) {
+        // Un suono inventato può coincidere con una parola vera: si controllano i significati, non i suoni.
+        const sounds = new Set(D.dict.map((x: any) => x.sound)), text = JSON.stringify(T.show(t, p, now), (k, v) => (k === "code" || k === "name" && sounds.has(String(v).toLowerCase()) ? "" : v));
+        expect(text.toLowerCase()).not.toContain(`"${w.toLowerCase()}"`);
+      }
+    });
+  });
+  it("il dizionario è in ordine di parola inventata", () => {
+    play(table(4), "G58", {}, 7, 0, (t, now) => {
+      const b = T.viewFor(t, t.g!.players[0], now)!.blocks.find((x) => x.t === "list" && x.two) as any;
+      if (!b) return;
+      const words = b.items.map((x: any) => x.name);
+      expect(words).toEqual([...words].sort((a, z) => a.localeCompare(z, "it")));
+      expect(words.length).toBe(t.g!.d.dict.length);
     });
   });
   it("ognuno insegna lo stesso numero di volte", () => {
@@ -111,6 +124,14 @@ describe("Palio dei balordi", () => {
   it("due poteri che si inseguono si fermano da soli", () => {
     for (let s = 0; s < 40; s++) play(table(4), "G59", {}, s, 1, (t) => { const S = t.g!.d.s as GameState; expect(S.events.some((e) => e.type === "pause")).toBe(false); expect(S.events.filter((e) => e.race === S.race).length).toBeLessThan(1500); });
   });
+  it("tutti e 36 i personaggi corrono, il loro potere scatta e ogni partita finisce", () => {
+    const hit = new Set<string>();
+    for (let s = 0; s < 240; s++) play(table(3 + (s % 4)), "G59", { team: s % 2 ? "scelta" : "sorte" }, s, 0, (t) => {
+      const S = t.g!.d.s as GameState;
+      for (const e of S.events) if (["ability", "modifier", "copy"].includes(e.type)) for (const r of S.racers) if ((r.power === r.id || r.mimic || r.id === "egg" || r.id === "twin") && e.message.startsWith(`${RACERS[r.id].name}: `)) hit.add(r.id);
+    });
+    expect(Object.keys(RACERS).filter((r) => !hit.has(r))).toEqual([]);
+  }, 60_000);
   it("lo stato salvato resta piccolo", () => { let max = 0; for (let s = 0; s < 20; s++) play(table(6), "G59", {}, s, 1, (t) => { max = Math.max(max, JSON.stringify(t).length); }); expect(max).toBeLessThan(120_000); });
 
   /** Una gara preparata a mano: ogni personaggio nella casella voluta, dado deciso. */

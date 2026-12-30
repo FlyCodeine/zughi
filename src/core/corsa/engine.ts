@@ -12,7 +12,7 @@ const get = (s: GameState, id: string) => s.racers.find(r => r.id === id)!;
 const active = (r: Racer) => !r.eliminated && r.finished === null;
 const live = (s: GameState) => s.racers.filter(active);
 const has = (r: Racer, p: string) => r.power === p;
-const ECHO = 6;
+const ECHO = 6, DUELS = 3;
 /** Impronta a 53 bit (cyrb53): basta a riconoscere una situazione già vista senza salvarla tutta. */
 function print(text: string): string {
   let a = 0xdeadbeef, b = 0x41c6ce57;
@@ -51,7 +51,7 @@ function priority(s: GameState): Racer[] {
   return live(s).sort((a,b) => (a.id===s.turn?.actor?-1:b.id===s.turn?.actor?1:0) || ((a.playerId-owner+s.players.length)%s.players.length)-((b.playerId-owner+s.players.length)%s.players.length) || s.turnOrder.indexOf(a.id)-s.turnOrder.indexOf(b.id));
 }
 function ability(s: GameState, actor: string, tasks: Task[], label?: string) {
-  emit(s, 'ability', `${name(actor)} · ${label ?? name(get(s,actor).power ?? actor)}`, { racerId: actor });
+  emit(s, 'ability', `${name(actor)}: scatta il ${(label ?? get(s,actor).power ?? actor) === actor ? 'suo potere' : `potere di ${label ?? name(get(s,actor).power!)}`}`, { racerId: actor });
   prepend(s, ...tasks, { kind: 'notify', actor });
 }
 function points(s: GameState, id: string, delta: number) { const r = get(s,id), p = s.players[r.playerId]; const before=p.score; p.score=Math.max(0,p.score+delta); emit(s,'score',`${p.name}: ${p.score-before>=0?'+':''}${p.score-before} ${Math.abs(p.score-before)===1?'punto':'punti'} con ${name(id)}`,{racerId:id,value:p.score-before}); }
@@ -144,7 +144,7 @@ function beginMove(s:GameState,t:Task){
 function commitMove(s:GameState,t:Task){
   const moves=t.moves??[],before=Object.fromEntries(live(s).map(r=>[r.id,r.position]));
   const destinations:Record<string,number>={};let jumpTasks:Task[]=[];const blockedTasks:Task[]=[];
-  for(const m of moves.filter(m=>!m.follow)){const result=movableDestination(s,m,moves);destinations[m.id]=result.to;for(const actor of result.blockedBy??[]){emit(s,'ability',`${name(actor)}: ${name(m.id)} sfora il traguardo e resta fermo lì`,{racerId:actor});blockedTasks.push({kind:'notify',actor});}for(let i=0;i<result.jumps;i++)jumpTasks.push({kind:'notify',actor:m.id});}
+  for(const m of moves.filter(m=>!m.follow)){const result=movableDestination(s,m,moves);destinations[m.id]=result.to;for(const actor of result.blockedBy??[]){emit(s,'ability',`${name(actor)}: ${name(m.id)} sfora il traguardo e resta fermo lì`,{racerId:actor});blockedTasks.push({kind:'notify',actor});}if(result.jumps)emit(s,'ability',`${name(m.id)}: salta ${result.jumps===1?'una casella occupata':`${result.jumps} caselle occupate`}`,{racerId:m.id});for(let i=0;i<result.jumps;i++)jumpTasks.push({kind:'notify',actor:m.id});}
   for(const m of moves.filter(m=>m.follow)){destinations[m.id]=destinations[m.follow!]??get(s,m.id).position;if(live(s).some(r=>r.id!==m.id&&has(r,'stickler'))&&!moves.find(x=>x.id===m.follow)?.ignoreExact){/* lead has already met exact movement rule */}}
   const moved=moves.filter(m=>destinations[m.id]!==before[m.id]).map(m=>m.id);
   if(!moved.length){prepend(s,...blockedTasks);return;}
@@ -186,7 +186,7 @@ function startPower(s:GameState,r:Racer){
   const p=r.power, others=live(s).filter(x=>x.id!==r.id), min=Math.min(...live(s).map(x=>x.position));
   if(p==='mastermind'&&!r.firstTurnTaken){ask(s,r.id,'choosePrediction','Chi vincerà questa gara?',optionsFor(live(s).map(x=>x.id)));return;}
   r.firstTurnTaken=true;
-  if(p==='blimp')s.turn!.modifiers+=r.position<TRACKS[s.track].secondCorner?3:-1;
+  if(p==='blimp'){const early=r.position<TRACKS[s.track].secondCorner;s.turn!.modifiers+=early?3:-1;emit(s,'modifier',`${name(r.id)}: ${early?'3 caselle in più':'1 casella in meno'}`);}
   if(p==='hare'&&others.every(x=>x.position<r.position))s.turn!.skip=true;
   if(p==='lovable_loser'&&r.position===min&&others.every(x=>x.position>r.position)){points(s,r.id,1);ability(s,r.id,[]);}
   if(p==='party_animal')ability(s,r.id,[{kind:'move',moves:others.filter(x=>x.position!==r.position).map(x=>({id:x.id,amount:Math.sign(r.position-x.position)}))}]);
@@ -281,7 +281,8 @@ function runTask(s:GameState,t:Task,options:EngineOptions){
     case 'finish':finish(s,r!.id);break;
     case 'duels':prepend(s,...priority(s).filter(x=>has(x,'duelist')).map(x=>({kind:'duelWindow',actor:x.id})));break;
     case 'duelWindow': {
-      if(!has(r!,'duelist'))break;const targets=live(s).filter(x=>x.id!==r!.id&&x.position===r!.position);
+      // Una casella che respinge chi vince riaprirebbe la sfida all'infinito: DUELS per turno.
+      if(!has(r!,'duelist')||(s.turn!.echo?.[`sfida:${r!.id}`]??0)>=DUELS)break;const targets=live(s).filter(x=>x.id!==r!.id&&x.position===r!.position);
       if(targets.length)ask(s,r!.id,'chooseDuel','Chi sfidi?',[...optionsFor(targets.map(x=>x.id)),skip]);break;}
     case 'endTurn': {
       const ids=priority(s).filter(x=>has(x,'heckler')&&Math.abs(get(s,s.turn!.actor).position-s.turn!.startPosition)<=1).map(x=>x.id);
@@ -330,6 +331,7 @@ function choose(s:GameState,option:string,options:EngineOptions){
       const moves=[...(t.moves??[])];if(option!=='skip'){const source=moves.find(x=>x.id===option)!;moves.push({id:r.id,amount:source.amount,follow:option});emit(s,'ability',`${name(r.id)}: va dietro a ${name(option)}`);}
       prepend(s,{kind:'move',moves,flags:t.flags});break;}
     case 'chooseDuel':if(option!=='skip'){
+      const echo=s.turn!.echo??={},key=`sfida:${r.id}`;echo[key]=(echo[key]??0)+1;
       if(!active(get(s,option))||get(s,option).position!==r.position)throw new Error('Chi volevi sfidare non è più qui.');
       const a=die(s,name(r.id),options),b=die(s,name(option),options);ability(s,r.id,[{kind:'move',moves:[{id:a>=b?r.id:option,amount:2}]}]);}break;
     default:throw new Error('Scelta sconosciuta.');

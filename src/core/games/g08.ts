@@ -26,7 +26,7 @@ const LINES: Record<string, [string, string]> = {
   insonne: ["Insonne, apri gli occhi e ricontrolla la tua carta.", "Insonne, chiudi gli occhi."],
 };
 
-type D = { init: Record<string, Role>; cur: Record<string, Role>; slots: Role[]; at: number; done: string[]; first: string | null; sees: Record<string, string>; votes: Record<string, string>; log: string[]; ready: string[] };
+type D = { init: Record<string, Role>; cur: Record<string, Role>; slots: Role[]; at: number; done: string[]; first: string | null; sees: Record<string, string>; votes: Record<string, string>; log: string[]; ready: string[]; over?: string[] };
 const d = (g: G) => g.d as D;
 const T = (r: Role) => ROLE[r].title;
 
@@ -57,22 +57,36 @@ function finish(g: G, ctx: Ctx) {
 function slot(g: G, ctx: Ctx) {
   const D = d(g);
   D.first = null;
+  D.over = [];
   if (D.at >= D.slots.length) return go(g, "DAWN", 6, ctx);
   if (D.slots[D.at] === "insonne") for (const p of g.players) if (D.init[p] === "insonne") D.sees[p] = `La tua carta adesso è: ${T(D.cur[p])}.`;
-  go(g, "SLOT", spoken(g) ? 26 : 20, ctx);
+  // Se il ruolo è al centro nessuno può dire «Ho fatto»: una pausa a caso evita che la durata lo riveli.
+  const held = g.players.some((p) => D.init[p] === D.slots[D.at]);
+  go(g, "SLOT", held ? (spoken(g) ? 26 : 20) : (spoken(g) ? 10 : 7) + ctx.rnd(9), ctx);
 }
+
+/** «Ho fatto»: quando l'hanno detto tutti quelli chiamati, la notte prosegue senza aspettare il tempo pieno. */
+function rest(g: G, p: string, ctx: Ctx) {
+  const D = d(g), over = (D.over ??= []);
+  if (!over.includes(p)) over.push(p);
+  if (!g.players.every((x) => D.init[x] !== D.slots[D.at] || over.includes(x) || !ctx.online(x))) return;
+  // Il tempo di finire la frase e di richiudere gli occhi.
+  const soon = Math.max(ctx.now + 2000, g.opensAt + (spoken(g) ? 8000 : 5000));
+  g.deadline = Math.min(g.deadline ?? soon, soon);
+}
+const DONE: Block = { t: "buttons", items: [{ label: "Ho fatto", act: { k: "over" }, main: true }] };
 
 /** Cosa può fare un posto nella finestra corrente: dipende dal ruolo iniziale, mai da quello scambiato. */
 function task(g: G, p: string): Block[] | null {
   const D = d(g), r = D.init[p];
   if (g.phase !== "SLOT" || r !== D.slots[D.at]) return null;
   const others = opts(g, g.players.filter((x) => x !== p)), wolves = g.players.filter((x) => D.init[x] === "lupo" && x !== p).map((x) => nm(g, x));
-  if (D.sees[p]) return [say(D.sees[p], "lg")];
-  if (D.done.includes(p)) return [say("Fatto.", "lg", "ok")];
+  if (D.over?.includes(p)) return [say(spoken(g) ? "Fatto. Richiudi gli occhi." : "Fatto.", "lg", "ok")];
+  if (D.sees[p]) return [say(D.sees[p], "lg"), DONE];
   const choose = (prompt: string, options: Opt[], confirm: string): Block => ({ t: "choose", k: "do", prompt, options, confirm, pass: "none" });
   switch (r) {
-    case "lupo": return wolves.length ? [{ t: "card", title: "Il tuo branco", list: wolves }] : [say("Sei l'unico lupo.", "lg"), choose("Vuoi guardare una carta al centro?", MID.map((id) => ({ id, label: `Quella ${MIDNAME[id]}` })), "Guarda")];
-    case "servo": return [wolves.length ? { t: "card", title: "I lupi", list: wolves } : say("Nessun lupo fra voi: le loro carte sono al centro.", "lg")];
+    case "lupo": return wolves.length ? [{ t: "card", title: "Il tuo branco", list: wolves }, DONE] : [say("Sei l'unico lupo.", "lg"), choose("Vuoi guardare una carta al centro?", MID.map((id) => ({ id, label: `Quella ${MIDNAME[id]}` })), "Guarda")];
+    case "servo": return [wolves.length ? { t: "card", title: "I lupi", list: wolves } : say("Nessun lupo fra voi: le loro carte sono al centro.", "lg"), DONE];
     case "veggente": return [choose("Cosa vuoi guardare?", [...others, { id: "c1c2", label: "Centro: sinistra e mezzo" }, { id: "c1c3", label: "Centro: sinistra e destra" }, { id: "c2c3", label: "Centro: mezzo e destra" }], "Guarda")];
     case "ladro": return [choose("Con chi scambi la tua carta?", others, "Scambia")];
     case "piantagrane": return [D.first ? choose(`Scambi ${nm(g, D.first)} con chi?`, others.filter((o) => o.id !== D.first), "Scambia") : choose("Chi è la prima persona?", others, "Avanti")];
@@ -84,7 +98,7 @@ export const g08: Game = {
   id: "G08", modes: { one: false, many: true }, min: 3, max: 10,
   how: [
     "Una carta a testa e tre al centro. Una sola notte, poi cinque minuti di discussione e un solo voto.",
-    "Di notte chiudete tutti gli occhi. Il telefono di chi conduce chiama i ruoli ad alta voce, uno alla volta.",
+    "Di notte chiudete tutti gli occhi. Il telefono di chi conduce chiama i ruoli ad alta voce, uno alla volta. Chi ha finito tocca «Ho fatto» e la voce va avanti.",
     "Le carte possono cambiare di mano mentre dormi: conta quella che hai alla fine, e nessuno ti avvisa.",
     "Se esce almeno un lupo vince il villaggio, altrimenti vincono i lupi e il servo. Con meno di due voti non esce nessuno.",
   ],
@@ -122,13 +136,14 @@ export const g08: Game = {
       if (g.players.every((x) => D.votes[x])) finish(g, ctx);
       return;
     }
+    if (a.k === "over") { if (!task(g, p)?.includes(DONE)) no("Non tocca a te"); return rest(g, p, ctx); }
     const offer = a.k === "do" ? task(g, p)?.find((b) => b.t === "choose") : undefined, v = a.v!;
     if (!offer || offer.t !== "choose") return no("Non tocca a te");
     if (v !== "none" && !offer.options.some((o) => o.id === v)) no("Scelta non valida");
     const r = D.init[p], me = nm(g, p);
     if (r === "piantagrane" && v !== "none" && !D.first) { D.first = v; return; }
     D.done.push(p);
-    if (v === "none") return;
+    if (v === "none") return rest(g, p, ctx);
     if (r === "lupo") { D.sees[p] = `La carta ${MIDNAME[v]} è: ${T(D.cur[v])}.`; D.log.push(`${me} (lupo) guarda la carta ${MIDNAME[v]}.`); }
     if (r === "veggente") {
       const two = /^(c\d)(c\d)$/.exec(v);
@@ -158,7 +173,7 @@ export const g08: Game = {
     if (g.phase === "SLOT") {
       const t = seat ? task(g, p) : null;
       return {
-        title: `Notte, fase ${D.at + 1} di ${D.slots.length}`, tone: "night", blocks: [say(spoken(g) ? "Occhi chiusi, finché non ti chiamano." : "Silenzio. Controlla il tuo pannello.", "lg")],
+        title: `Notte, fase ${D.at + 1} di ${D.slots.length}`, tone: "night", deadline: null, blocks: [say(spoken(g) ? "Occhi chiusi, finché non ti chiamano." : "Silenzio. Controlla il tuo pannello.", "lg")],
         cue: seat && !spoken(g) && (g.opts.cue === "quiet" || (t && !D.done.includes(p))) ? mk("TURN") : undefined,
         cover: seat ? { label: "Apri il pannello", hold: false, blocks: t ?? asleep(g, w, g.players) } : undefined,
       };

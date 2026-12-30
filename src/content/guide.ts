@@ -196,7 +196,7 @@ export const GUIDE: Record<string, Guide> = {
     ],
     steps: [
       "Una carta a testa, più tre coperte al centro: qualche ruolo potrebbe non essere in mano a nessuno.",
-      "Di notte tutti chiudono gli occhi. Una voce chiama i ruoli uno alla volta: chi è chiamato apre gli occhi, sceglie sul proprio telefono e li richiude.",
+      "Di notte tutti chiudono gli occhi. Una voce chiama i ruoli uno alla volta: chi è chiamato apre gli occhi, sceglie sul proprio telefono, tocca «Ho fatto» e li richiude. La voce prosegue subito dopo.",
       "Al mattino discutete per 5 minuti. Potete dire la verità o mentire sul vostro ruolo.",
       "Un solo voto, tutti insieme. Escono i più votati, se hanno almeno due voti.",
       "Si scoprono le carte finali e tutti gli scambi della notte.",

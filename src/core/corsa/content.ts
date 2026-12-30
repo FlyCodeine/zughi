@@ -19,7 +19,7 @@ const entries: [string, string, string, string][] = [
   ["coach", "Mister della domenica", "Chi parte dalla sua casella fa 1 casella in più. Vale anche per lui.", "📣"],
   ["copycat", "Pappagallo", "Ha sempre il potere di chi è in testa. In parità sceglie chi copiare.", "🦜"],
   ["dicemonger", "Giostraio", "Una volta per turno chiunque può ritirare il dado. Se lo fa un altro, lui avanza di 1.", "🎪"],
-  ["duelist", "Briscolaro", "Quando è in casella con qualcuno può sfidarlo: un dado a testa, chi fa di più avanza di 2. In parità vince lui.", "🃏"],
+  ["duelist", "Briscolaro", "Quando è in casella con qualcuno può sfidarlo: un dado a testa, chi fa di più avanza di 2. In parità vince lui. Al massimo 3 sfide per turno.", "🃏"],
   ["egg", "Pacco sorpresa", "Prima della gara pesca tre personaggi rimasti fuori e prende il potere di uno.", "🎁"],
   ["flip_flop", "Valigia scambiata", "Invece di tirare può scambiarsi di posto con chi vuole.", "🧳"],
   ["genius", "Indovina", "Prima di tirare può dire un numero. Se esce, fa un altro turno.", "🔮"],

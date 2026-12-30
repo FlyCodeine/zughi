@@ -120,7 +120,8 @@ nav { display: flex; justify-content: space-between; }
 .option:has(:focus-visible) { outline: 3px solid var(--on-cloth); outline-offset: 2px; }
 .list { margin-top: .4rem; }
 .list li { display: flex; justify-content: space-between; gap: 1rem; padding: .5rem 0; border-bottom: 1px solid var(--line); }
-.list.two { columns: 2; column-gap: 1.25rem; } .list.two li { break-inside: avoid; gap: .5rem; } .list.two :is(span, strong) { min-width: 0; overflow-wrap: anywhere; }
+.list.two { columns: 2; column-gap: 1.25rem; } .list.two li { break-inside: avoid; flex-wrap: wrap; gap: 0 .5rem; } .list.two :is(span, strong) { max-width: 100%; overflow-wrap: anywhere; }
+.list.two span { font-weight: 700; } .list.two strong { margin-left: auto; font-weight: 500; }
 .list small { display: block; margin-top: .1rem; font-size: 1rem; line-height: 1.4; color: var(--on-cloth-soft); }
 .list li span:has(small) { font-weight: 700; } .list li small { font-weight: 500; }
 .list li strong { text-align: right; } .list li.bad strong { color: var(--bad-on-cloth); }
