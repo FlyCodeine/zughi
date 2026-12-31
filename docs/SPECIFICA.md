@@ -818,7 +818,7 @@ Svolgi tre incarichi sotto gli occhi degli altri.
 
 **Registro.** “Fatta” congela ora e testimone diverso dall’autore. Entro la fine o al massimo 60 s dalla dichiarazione chi sospetta indica persona e comportamento. Accuse anche durante l’esecuzione, massimo tre a testa. Il bersaglio conferma la corrispondenza o contesta, con arbitro disinteressato al termine. Vale la prima accusa corretta per incarico. Successive equivalenti annullate senza costo. Nessuna lista pubblica durante il gioco.
 
-**Finale.** 2 minuti per le conferme dei testimoni e poi 2 per eventuali decisioni arbitrali. Prova confermata e non scoperta, assegnare il valore. Prova scoperta, annullarla e +1 al primo accusatore. Accusa falsa −1. Testimone assente o contrario, nessun punto per la prova. Contestazione irrisolta, nessun punto né penalità per l’episodio. Vince il totale più alto. Mostrare gli incarichi a fine serata senza dati dei testimoni.
+**Finale.** Il testimone conferma appena la prova è dichiarata, o al più tardi alla fine, e da quel momento non può accusare quella prova. Le conferme e le decisioni arbitrali finali non hanno scadenza: si vede chi manca e l’host può chiudere, contando o no le prove senza risposta. Prova confermata e non scoperta, assegnare il valore. Prova scoperta, annullarla e +1 al primo accusatore. Accusa falsa −1. Testimone assente o contrario, nessun punto per la prova. Contestazione irrisolta, nessun punto né penalità per l’episodio. Vince il totale più alto. Mostrare gli incarichi a fine serata senza dati dei testimoni.
 
 [Torna al catalogo](#catalogo)
 

@@ -185,9 +185,11 @@ async seconda() {
     assert(!text(P[3]).includes("applauso") || P[3].s.view.cover.blocks[0].items.some((i) => i.name.includes("applauso")));
     P[2].act(btn(P[2], "Sì, quello facile"));
     await until(() => text(P[2]).includes("Ti hanno scoperto"), "ammissione registrata");
-    h.act({ k: "close" });
+    // Il testimone conferma mentre si gioca ancora: alla chiusura non resta nulla da aspettare.
     await until(() => btn(late, "Sì, confermo"), "conferma");
     late.act(btn(late, "Sì, confermo"));
+    await until(() => !btn(late, "Sì, confermo"), "conferma registrata");
+    h.act({ k: "close" });
     await until(() => [...P, late].every((p) => p.s.view.ended), "fine di Missioni");
     const pts = Object.fromEntries(h.s.seats.map((x) => [x.name, x.score]));
     assert.deepEqual([pts["Gio 2"], pts.Ritardataria], [3, 1]);

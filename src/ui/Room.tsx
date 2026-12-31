@@ -46,6 +46,7 @@ export function Room({ code, first, home }: { code: string; first?: string; home
           <details className="menu">
             <summary className="btn quiet"><Icon name="menu" />Tavolo {code}</summary>
             <div>
+              <p>{host ? "Conduci tu" : `Conduce ${state.seats.find((s) => s.id === state.host)?.name}`}</p>
               <button className="btn" onClick={() => setHelp(true)}>Come si gioca</button>
               {host && !v.ended && <button className="btn" onClick={() => r.send({ t: state.paused ? "resume" : "pause" })}>{state.paused ? "Riprendi" : "Metti in pausa"}</button>}
               {host && !v.ended && <button className="btn" onClick={() => confirm("Annullare la partita? Nessuno prende punti.") && r.send({ t: "lobby" })}>Annulla la partita</button>}
@@ -54,7 +55,7 @@ export function Room({ code, first, home }: { code: string; first?: string; home
             </div>
           </details>
         </nav>
-        <Stage view={v} offset={r.offset} error={r.error?.msg} onAct={(a) => { r.clearError(); r.send(a.k === "again" || a.k === "lobby" ? { t: a.k } : { t: "act", phase: v.phaseId, a }); }} />
+        <Stage view={v} offset={r.offset} error={r.error?.msg} onAct={(a) => { r.clearError(); r.send(v.ended ? { t: a.k } : { t: "act", phase: v.phaseId, a }); }} />
         {help && <GuideSheet gid={v.game} n={state.seats.filter((s) => s.playing).length || state.seats.length} close={() => setHelp(false)} />}
         {(v.game === "G02" || v.game === "G08") && !v.ended && v.title === "Le carte" && (state.opts.cue !== "voice" ? <Vibra /> : host && <Voice />)}
         {state.paused && host && <div className="dock"><button className="btn main big" onClick={() => r.send({ t: "resume" })}>Riprendi</button></div>}

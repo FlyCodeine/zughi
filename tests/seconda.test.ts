@@ -264,14 +264,42 @@ describe("regole della seconda ondata", () => {
     h.act("p1", "admit", `${c2}:no`); h.act("p5", "contest", String(c2));
     const c3 = accuse("p2", "p5");
     h.act("p5", "admit", `${c3}:no`); h.act("p2", "accept", String(c3));
+    h.act("p2", "wit", "p1:2:si"); // Il testimone può confermare subito.
     h.time();
-    expect(h.g().phase).toBe("CONFIRM");
-    h.act("p2", "wit", "p1:2:si"); h.act("p2", "wit", "p3:0:si");
+    expect([h.g().phase, h.g().deadline]).toEqual(["CONFIRM", null]);
+    h.act("p2", "wit", "p3:0:si");
     expect(h.g().phase).toBe("ARBITER");
     const arb = h.g().d.acc.find((c: any) => c.id === c2).arb;
     expect(["p1", "p5"]).not.toContain(arb);
     h.act(arb, "judge", `${c2}:no`);
     expect(h.g().result!.points).toMatchObject({ p1: 3, p2: -1, p3: 0, p4: 1, p5: -1, [late.id]: 0 });
+  });
+  it("Missioni: senza risposta si aspetta, e chi conduce chiude contando o no", () => {
+    for (const [v, pts, log] of [["si", 6, "Riuscito."], ["no", 0, "Gio2 non ha risposto."]] as const) {
+      const h = hand(4, "G36");
+      for (const i of ["0", "1", "2"]) { h.act("p1", "ui", i); h.act("p1", "done", "p2"); }
+      expect(h.text("p1")).toContain("Manca la conferma di Gio2");
+      h.act("p1", "close");
+      expect(h.text("p3")).toContain("Devono ancora rispondere");
+      expect(() => h.act("p2", "force", v)).toThrow();
+      h.act("p1", "force", v);
+      expect([h.g().phase, h.g().result!.points!.p1]).toEqual(["END", pts]);
+      expect(h.g().result!.log![0]).toContain(v === "si" ? log : "");
+      expect(h.g().result!.log!.filter((x: string) => x.endsWith(log)).length).toBe(3);
+      expect(h.text("p3")).toContain("Conduce Gio1");
+    }
+  });
+  it("Missioni: un no si vede, e il testimone non può accusare l'incarico che ha letto", () => {
+    const h = hand(4, "G36");
+    h.act("p1", "ui", "0"); h.act("p1", "done", "p2");
+    h.act("p2", "ui", "acc"); h.act("p2", "who", "p1"); h.act("p2", "sus", "l'ho letto");
+    h.act("p1", "admit", "1:0");
+    expect(h.g().d.acc[0].st).toBe("void");
+    h.act("p2", "wit", "p1:0:no");
+    expect(h.text("p1")).toContain("Gio2 non conferma l'incarico facile");
+    h.act("p1", "close");
+    expect(h.g().phase).toBe("END");
+    expect(h.g().result!.log!.some((x: string) => x.endsWith("Gio2 non conferma."))).toBe(true);
   });
   it("Missioni: vale solo la prima accusa corretta, e oltre un minuto non conta", () => {
     const m = [{ text: "x", at: 1000, wit: "c", ok: true }, { text: "y", at: null, wit: null, ok: null }, { text: "z", at: null, wit: null, ok: null }];

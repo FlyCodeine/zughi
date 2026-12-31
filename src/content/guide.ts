@@ -349,10 +349,10 @@ export const GUIDE: Record<string, Guide> = {
     steps: [
       "Ognuno riceve tre incarichi: facile da 1 punto, medio da 2, difficile da 3.",
       "Li porti a termine quando vuoi, senza dirlo a nessuno.",
-      "Quando ne completi uno, segnalo e scegli un testimone che ha visto.",
+      "Quando ne completi uno, segnalo e scegli un testimone che ha visto. Fagli aprire il sito: deve toccare «Sì, confermo», a voce non basta.",
       "Se sospetti qualcuno, manda un'accusa descrivendo cosa ha fatto. Ne hai tre in tutto.",
       "Chi è accusato ammette o nega. Se nega puoi crederci e perdere un punto, oppure chiedere un arbitro a fine partita.",
-      "A fine tempo i testimoni confermano e si scoprono tutti gli incarichi.",
+      "A fine tempo riaprite tutti il sito: chi non ha ancora confermato lo fa adesso, poi si scoprono tutti gli incarichi.",
     ],
     win: [
       { who: "Incarico riuscito", how: "vale 1, 2 o 3 punti, se il testimone conferma e nessuno ti ha scoperto in tempo." },
@@ -369,7 +369,7 @@ export const GUIDE: Record<string, Guide> = {
         { tone: "bad", tag: "Non era un incarico", text: "Marta dice che non c'entra e tu le credi.", out: [["Tu", "−1 punto."], ["Marta", "Non perde e non guadagna niente. I suoi incarichi restano segreti."]] },
         { tone: "warn", tag: "Marta nega, ma non le credi", text: "Chiedi un arbitro. A fine partita una terza persona legge i tre incarichi di Marta e decide.", out: [["Hai ragione", "+1 punto a te, e Marta perde quell'incarico."], ["Hai torto", "−1 punto a te, e per Marta non cambia niente."]] },
       ],
-      more: "Se più persone scoprono lo stesso incarico, il punto va solo a chi ha accusato per primo. Se accusi più di un minuto dopo che l'incarico è stato segnato come fatto, è tardi: non vinci e non perdi punti, e l'accusa ti torna indietro.",
+      more: "Se più persone scoprono lo stesso incarico, il punto va solo a chi ha accusato per primo. Se accusi più di un minuto dopo che l'incarico è stato segnato come fatto, è tardi: non vinci e non perdi punti, e l'accusa ti torna indietro. Lo stesso vale se di quell'incarico eri testimone.",
     },
     samples: {
       title: "Che incarichi ti capitano?", note: "Questi sono solo esempi: in partita ne escono altri, così nessuno vi smaschera.",

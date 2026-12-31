@@ -179,7 +179,9 @@ function endBlocks(t: Table, ref: boolean): Block[] {
     { t: "text", text: r.title, size: "xl" },
     { t: "text", text: r.reason },
     ...(r.extra ?? []),
-    ...(ref ? [{ t: "buttons", items: [{ label: "Un'altra partita", act: { k: "again" }, main: true }, { label: "Cambia gioco", act: { k: "lobby" } }] } as Block] : [{ t: "text", text: "Chi conduce può farne partire un'altra.", size: "sm" } as Block]),
+    ...(ref ? [{ t: "buttons", items: [{ label: "Un'altra partita", act: { k: "again" }, main: true }, { label: "Cambia gioco", act: { k: "lobby" } }] } as Block]
+      : [{ t: "text", text: `Conduce ${t.seats.find((s) => s.id === t.host)?.name ?? "un'altra persona"}: dal suo telefono si rigioca o si cambia gioco.` } as Block]),
+    ...(t.one ? [] : [{ t: "buttons", items: [{ label: "Lascia il tavolo", act: { k: "leave" }, ask: "Lasci il tavolo?" }] } as Block]),
     ...(r.reveal?.length ? [{ t: "list", title: "Com'è andata", items: r.reveal } as Block] : []),
     ...(t.rounds > 1 && rank.length ? [{ t: "list", title: `Punti dopo ${t.rounds} partite`, items: rank.map(([p, n]) => ({ name: inTable(p), note: String(n) })) } as Block] : []),
     ...(r.log?.length ? [{ t: "list", title: "Cronaca", items: r.log.map((name) => ({ name })) } as Block] : []),
