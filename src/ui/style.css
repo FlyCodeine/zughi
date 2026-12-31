@@ -127,6 +127,7 @@ nav { display: flex; justify-content: space-between; }
 .list li strong { text-align: right; } .list li.bad strong { color: var(--bad-on-cloth); }
 .grid16 { display: grid; grid-template-columns: repeat(4, 1fr); gap: .35rem; }
 .grid16 > * { display: grid; place-items: center; min-height: 58px; padding: .2rem; border: 0; border-radius: 8px; background: var(--paper); color: var(--ink); font-weight: 700; font-size: clamp(.72rem, 3.3vw, 1rem); line-height: 1.1; text-align: center; hyphens: auto; overflow-wrap: anywhere; }
+.grid16.pics > * { font-size: 1.9rem; }
 .clues { display: grid; gap: .9rem; }
 .scroll { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; } th, td { text-align: left; padding: .5rem .6rem .5rem 0; border-bottom: 1px solid var(--line); }

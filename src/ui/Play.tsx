@@ -167,7 +167,7 @@ export function Blocks({ blocks, onAct, error }: { blocks: Block[]; onAct: OnAct
     switch (b.t) {
       case "text": return <p key={k} className={["say", b.size, b.tone].filter(Boolean).join(" ")}>{b.text}</p>;
       case "card": return <div key={k} className="role">{b.label && <p>{b.label}</p>}<h3>{b.title}</h3>{b.body && <p>{b.body}</p>}{b.list && <ul>{b.list.map((x) => <li key={x}>{x}</li>)}</ul>}</div>;
-      case "grid": return <div key={k} className="grid16">{b.words.map((w, j) => b.k ? <button key={w} onClick={() => onAct({ k: b.k!, v: String(j) })}>{w}</button> : <span key={w}>{w}</span>)}</div>;
+      case "grid": return <div key={k} className={`grid16${b.words.every((w) => w.length < 4) ? " pics" : ""}`}>{b.words.map((w, j) => b.k ? <button key={w} onClick={() => onAct({ k: b.k!, v: String(j) })}>{w}</button> : <span key={w}>{w}</span>)}</div>;
       case "choose": return <Choose key={k} b={b} onAct={onAct} />;
       case "input": return <Input key={k} b={b} onAct={onAct} error={error} />;
       case "hands": return <Hands key={k} b={b} />;

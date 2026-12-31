@@ -5,18 +5,18 @@ import { RACERS } from "../src/core/corsa/content";
 import { applyAction, createGame } from "../src/core/corsa/engine";
 import type { GameState } from "../src/core/corsa/types";
 import { deck57, points57 } from "../src/core/games/g57";
-import { BASE58, parseSound } from "../src/core/games/g58";
+import { MUST58, PLAN58, POOL58, parseSound, score58 } from "../src/core/games/g58";
 import { norm } from "../src/core/kit";
 import * as T from "../src/core/table";
 import { DRAWN } from "../src/ui/Art";
 import { GAMES, moves, play, seeded, table } from "./bot";
 
 /** Partita a caso con uscite improvvise: non deve mai bloccarsi. */
-function quitters(gid: string, n: number, seed: number, check?: (t: T.Table) => void) {
+function quitters(gid: string, n: number, seed: number, check?: (t: T.Table) => void, opts: Record<string, string> = {}) {
   const t = table(n), rnd = seeded(seed);
   let now = 1000;
   const ctx = () => T.makeCtx(t, now, rnd);
-  T.startGame(t, gid, {}, ctx());
+  T.startGame(t, gid, opts, ctx());
   for (let i = 0; i < 6000; i++) {
     const g = t.g;
     if (!g || g.phase === "END") return;
@@ -42,6 +42,10 @@ describe("aspetto", () => {
 
 describe("chi esce o si scollega non blocca la partita", () => {
   for (const [gid, n] of [["G57", 8], ["G58", 7], ["G59", 6]] as const) it(gid, () => { for (let s = 0; s < 150; s++) quitters(gid, n, s); }, 60_000);
+});
+
+describe("Lingua inventata, breve ed esperta con uscite", () => {
+  for (const len of ["1", "3"]) it(len, () => { for (let s = 0; s < 60; s++) quitters("G58", 3 + (s % 6), s, undefined, { len, time: s % 2 ? "0" : "180" }); }, 60_000);
 });
 
 describe("Sette diverse", () => {
@@ -74,7 +78,33 @@ describe("Sette diverse", () => {
 });
 
 describe("Lingua inventata", () => {
-  it("concetti senza doppioni", () => { const w = (seconda as any[]).filter((c) => c.game.startsWith("G58")).map((c) => norm(c.word)); expect(w.length).toBe(120); expect(new Set([...w, ...BASE58.map(norm)]).size).toBe(120 + BASE58.length); });
+  it("carte da cinque parole, senza doppioni", () => {
+    const c = (seconda as any[]).filter((c) => c.game.startsWith("G58")), w = c.flatMap((x) => x.words).map(norm);
+    for (const x of c) expect(x.words, x.id).toHaveLength(5);
+    expect(w).toHaveLength(250); expect(new Set([...w, ...MUST58, ...POOL58].map(norm)).size).toBe(250 + MUST58.length + POOL58.length);
+    PLAN58["3"].forEach((n, e) => expect(c.filter((x) => x.game === `G58-${e + 1}`).length).toBeGreaterThanOrEqual(n + 1));
+  });
+  it("il dizionario parte con 12 o 18 parole, e le quattro obbligatorie ci sono sempre", () => {
+    for (const len of ["1", "2", "3"]) for (let s = 0; s < 15; s++) play(table(3 + (s % 6)), "G58", { len }, s, s % 4, (t) => {
+      if (t.g!.phase !== "STUDY") return;
+      const m = t.g!.d.dict.map((x: any) => x.mean); expect(m).toHaveLength(len === "1" ? 12 : 18); expect(new Set(m).size).toBe(m.length);
+      for (const x of MUST58) expect(m).toContain(x);
+    });
+  });
+  it("i segnalini avanzati restano, mai più di cinque né meno di uno a inizio lezione", () => {
+    for (let s = 0; s < 40; s++) play(table(4), "G58", { len: "3" }, s, 1, (t) => { const D = t.g!.d; if (t.g!.phase === "CHOOSE") { expect(D.tokens).toBeLessThanOrEqual(5); expect(D.tokens).toBeGreaterThanOrEqual(5 - D.era); } if (t.g!.phase === "TALK") expect(D.tokens).toBeGreaterThan(0); });
+  });
+  it("breve e classica: vince tutta la tribù solo se capisce l'ultima parola", () => {
+    const seen = new Set<boolean>();
+    for (const len of ["1", "2"]) for (let s = 0; s < 40; s++) { const { g } = play(table(4), "G58", { len }, s, 0); seen.add(g.d.last); expect(g.result!.winners).toHaveLength(g.d.last ? 4 : 0); }
+    expect(seen.size).toBe(2);
+  });
+  it("punteggio della partita esperta", () => { expect(score58([0, 0, 0, 0, 0])).toBe(0); expect(score58([1, 1, 1, 1, 0])).toBe(8); expect(score58([1, 1, 1, 0, 1])).toBe(10); expect(score58([0, 0, 0, 0, 3])).toBe(9); });
+  it("tutti gli aiuti, la carta in più e la parola libera si usano davvero", () => {
+    const hit = new Set<string>();
+    for (let s = 0; s < 60; s++) quitters("G58", 4, s, (t) => { const D = t.g!.d; for (const k of ["dito", "penna", "alfa"]) if (D.hints[k]) hit.add(k); if (D.swapped) hit.add("carta"); if (D.used.some((x: number) => x)) hit.add("libera"); }, { len: s % 2 ? "3" : "2" });
+    expect([...hit].sort()).toEqual(["alfa", "carta", "dito", "libera", "penna"]);
+  });
   it("convalida i suoni", () => {
     expect(parseSound("  Lu-Lu ", [])).toBe("lu-lu");
     for (const bad of ["", "123", "<b>", "a".repeat(17)]) expect(() => parseSound(bad, [])).toThrow();
@@ -83,12 +113,13 @@ describe("Lingua inventata", () => {
   it("chi impara non riceve mai il significato prima della fine della lezione", () => {
     for (let s = 0; s < 40; s++) play(table(5), "G58", {}, s, 2, (t, now) => {
       const g = t.g!, D = g.d;
-      if (!["CHOOSE", "NAME", "TALK"].includes(g.phase)) return;
+      if (!["CHOOSE", "NAME", "HELP", "TALK"].includes(g.phase)) return;
       const m = D.order[D.turn % D.order.length];
-      for (const p of [...g.players, "x"]) if (p !== m) for (const w of D.offer) {
+      for (const p of [...g.players, "x"]) if (p !== m) for (const w of [...D.offer.map((x: any) => x.w), ...(D.sup && !D.hints.penna ? [D.sup.mean] : [])]) {
         // Un suono inventato può coincidere con una parola vera: si controllano i significati, non i suoni.
         const sounds = new Set(D.dict.map((x: any) => x.sound)), text = JSON.stringify(T.show(t, p, now), (k, v) => (k === "code" || k === "name" && sounds.has(String(v).toLowerCase()) ? "" : v));
         expect(text.toLowerCase()).not.toContain(`"${w.toLowerCase()}"`);
+        if (w === D.sup?.mean) expect(text).not.toContain(`cioè ${w}`);
       }
     });
   });
@@ -101,8 +132,8 @@ describe("Lingua inventata", () => {
       expect(words.length).toBe(t.g!.d.dict.length);
     });
   });
-  it("ognuno insegna lo stesso numero di volte", () => {
-    for (const n of [3, 4, 5, 6, 7, 8]) { const c: Record<string, Set<number>> = {}; play(table(n), "G58", { len: "2" }, n, 0, (t) => { const D = t.g!.d; if (t.g!.phase === "TALK") (c[D.order[D.turn % n]] ??= new Set()).add(D.turn); }); expect(new Set(Object.values(c).map((x) => x.size)).size, `${n}`).toBe(1); expect(Object.keys(c)).toHaveLength(n); }
+  it("ognuno insegna almeno una volta, e mai due volte più di un altro", () => {
+    for (const len of ["1", "2", "3"]) for (const n of [3, 4, 5, 6, 7, 8]) { const c: Record<string, Set<number>> = {}; play(table(n), "G58", { len }, n, 0, (t) => { const D = t.g!.d; if (t.g!.phase === "TALK") (c[D.order[D.turn % n]] ??= new Set()).add(D.turn); }); const k = Object.values(c).map((x) => x.size); expect(k).toHaveLength(n); expect(Math.max(...k) - Math.min(...k)).toBeLessThanOrEqual(1); }
   });
 });
 

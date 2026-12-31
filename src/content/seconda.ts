@@ -432,13 +432,62 @@ Fai scommettere due persone su qualcosa, senza soldi in palio.
 Fai parlare qualcuno in rima per almeno due frasi.
 `];
 
-/** Lingua inventata: concetti da spiegare, dal più concreto al più astratto. */
+/** Lingua inventata: ogni riga è una carta. In ordine: vita quotidiana, idea, guerra, scienza, meraviglia. Un mazzo per era. */
 const G58 = [`
-Pioggia, Pesce, Letto, Coltello, Neve, Sedia, Uovo, Scarpa, Luna, Cane, Pane, Porta, Fiore, Coperta, Barca, Miele, Specchio, Ombrello, Bambino, Serpente, Montagna, Cucchiaio, Latte, Uccello, Finestra, Chiave, Formaggio, Cappello, Zanzara, Ponte, Candela, Mela, Vento, Tetto, Zuppa, Ragno, Isola, Tamburo, Sapone, Gallina
+Pelliccia / Paura / Clava / Pioggia / Pittura nella grotta
+Uovo / Sogno / Agguato / Stella / Tamburo
+Formica / Mamma / Ferita / Ghiaccio / Collana di denti
+Miele / Fame / Lupo / Ombra / Danza
+Bastone / Bugia / Fuga / Fulmine / Statuetta
+Osso / Amicizia / Trappola / Neve / Tatuaggio
+Bacca / Funerale / Nemico / Fiume / Maschera
+Nido / Risata / Lancia / Tramonto / Flauto
+Zanzara / Sonno / Preda / Vento / Capanna sull'albero
+Fango / Nascita / Orso / Radice / Falò
+Pesce / Rabbia / Fionda / Montagna / Canto
+Conchiglia / Regalo / Capo / Febbre / Cerchio di pietre
 `, `
-Dormire, Litigare, Rubare, Cucinare, Nuotare, Regalare, Nascondersi, Ballare, Cadere, Ridere, Sognare, Costruire, Perdersi, Baciare, Aspettare, Lavarsi, Cantare, Inseguire, Dimenticare, Tagliare, Vicino di casa, Medico, Capo, Ladro, Nonna, Festa, Mercato, Inverno, Malattia, Viaggio, Cuoco, Nemico, Matrimonio, Compleanno, Scuola, Fame, Sete, Stanchezza, Silenzio, Puzza
+Pane / Legge / Spada / Ruota / Piramide
+Vino / Dio / Scudo / Calendario / Tempio
+Sapone / Schiavitù / Catapulta / Aratro / Teatro
+Olio / Matrimonio / Elmo / Acquedotto / Statua
+Formaggio / Tassa / Esercito / Alfabeto / Mosaico
+Sandalo / Re / Assedio / Vela / Labirinto
+Vaso / Eredità / Spia / Bilancia / Oracolo
+Lana / Mercato / Muraglia / Medicina / Mummia
+Sale / Debito / Generale / Chiodo / Faro
+Specchio / Filosofia / Arco / Ponte / Giochi olimpici
+Asino / Tradimento / Prigioniero / Vetro / Biblioteca
+Candela / Processo / Pace / Eclissi / Corona
 `, `
-Vergogna, Fortuna, Bugia, Segreto, Gelosia, Noia, Coraggio, Vendetta, Promessa, Libertà, Errore, Domani, Debito, Nostalgia, Destino, Scusa, Fretta, Dubbio, Amicizia, Avarizia, Superstizione, Invidia, Pazienza, Sorpresa, Pigrizia, Orgoglio, Fiducia, Tradizione, Moda, Eco, Ombra, Infinito, Nostra lingua, Traduzione, Proverbio, Barzelletta, Pettegolezzo, Imbarazzo, Speranza, Solitudine
+Forchetta / Università / Cannone / Bussola / Cattedrale
+Occhiali / Banca / Castello / Stampa / Violino
+Cioccolato / Eresia / Pirata / Telescopio / Fuochi d'artificio
+Bottone / Pellegrinaggio / Armatura / Mulino / Affresco
+Caffè / Rivoluzione / Balestra / Orologio / Opera lirica
+Ombrello / Scommessa / Duello / Microscopio / Giardino reale
+Parrucca / Contratto / Moschetto / Mappa / Carnevale
+Patata / Galateo / Cavaliere / Peste / Mongolfiera
+Giornale / Colonia / Ammiraglio / Gravità / Fontana
+Tabacco / Superstizione / Ghigliottina / Vaccino / Arazzo
+`, `
+Frigorifero / Democrazia / Carro armato / Treno / Cinema
+Jeans / Sciopero / Sottomarino / Elettricità / Grattacielo
+Lavatrice / Pubblicità / Trincea / Antibiotico / Passo sulla Luna
+Supermercato / Psicologia / Paracadute / Benzina / Fumetto
+Ascensore / Assicurazione / Mina / Radiografia / Parco dei divertimenti
+Telefono / Moda / Dogana / Batteria / Rock and roll
+Autostrada / Privacy / Elicottero / Allergia / Fotografia
+Pannolino / Femminismo / Maschera antigas / Plastica / Coppa del mondo
+Pizza surgelata / Burocrazia / Radar / Trapianto / Televisione
+Spazzolino / Vacanza / Sabotaggio / Fecondazione / Ipnosi
+`, `
+Influencer / Intelligenza artificiale / Drone / Clonazione / Città su Marte
+Robot domestico / Criptovaluta / Attacco informatico / Teletrasporto / Ascensore spaziale
+Cibo stampato / Immortalità / Invisibilità / Riscaldamento globale / Viaggio nel tempo
+Occhiali virtuali / Reddito universale / Raggio laser / Cuore artificiale / Zoo di dinosauri
+Auto volante / Meme / Esoscheletro / Fusione nucleare / Contatto alieno
+Selfie / Matrimonio con un robot / Scudo spaziale / Memoria trapiantata / Sogno registrato
 `];
 
 const places = rows(G05).map((r) => split(r, ":")[0]);
@@ -454,5 +503,5 @@ export const seconda = [
   ...cards("G15", rows(G15).flatMap((r) => split(r, ",")), (word) => ({ word })),
   ...cards("G28", rows(G28), (text) => ({ text })),
   ...G36.flatMap((s, i) => cards(`G36-${i + 1}`, rows(s), (text) => ({ text }))),
-  ...G58.flatMap((s, i) => cards(`G58-${i + 1}`, split(s, ","), (word) => ({ word }))),
+  ...G58.flatMap((s, i) => cards(`G58-${i + 1}`, rows(s), (r) => ({ words: split(r, "/") }))),
 ];
