@@ -173,7 +173,7 @@ export const g36: Game = {
     const others = opts(g, g.players.filter((x) => x !== p)), backBtn: Block = { t: "buttons", items: [{ label: "Indietro", act: { k: "ui", v: "" } }] };
     if (/^[012]$/.test(ui)) return { title: "Incarico fatto", rest, blocks: [{ t: "choose", k: "done", prompt: `Chi ha visto quello ${LV[Number(ui)]}?`, options: others, confirm: "È il mio testimone" }, backBtn] };
     if (ui === "acc") return { title: "Accusa", rest, blocks: [{ t: "choose", k: "who", prompt: "Chi stai tenendo d'occhio?", options: others, confirm: "Avanti" }, backBtn] };
-    if (ui.startsWith("acc:")) return { title: "Accusa", rest, blocks: [{ t: "input", k: "sus", label: `Cosa ha fatto ${nm(g, ui.slice(4))}?`, confirm: "Manda l'accusa", max: 120, help: "Descrivi il comportamento che ti è sembrato un incarico." }, backBtn] };
+    if (ui.startsWith("acc:")) return { title: "Accusa", rest, blocks: [{ t: "input", k: "sus", label: `Cosa ha fatto ${nm(g, ui.slice(4))}?`, confirm: "Manda l'accusa", max: 120, help: "Se era un suo incarico prendi 1 punto e quello non vale più. Se non lo era, perdi 1 punto." }, backBtn] };
     const left = MAX - used(g, p), open = mis.flatMap((m, i) => (m.at === null && !D.acc.some((c) => c.to === p && c.st === "yes" && c.m === i) ? [i] : []));
     const right = D.acc.filter((c) => c.by === p && c.st === "yes").length, lost = mis.flatMap((_, i) => (D.acc.some((c) => c.to === p && c.st === "yes" && c.m === i) ? [LV[i]] : []));
     return { title: "Missioni segrete", rest, cover, blocks: [

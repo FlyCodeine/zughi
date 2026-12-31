@@ -49,6 +49,7 @@ describe("consigli e spiegazioni brevi", () => {
   it("gli esempi mostrati non escono mai in partita", () => {
     const deck = new Set(CARDS.map((c: any) => String(c.text).toLowerCase()));
     for (const g of Object.values(GUIDE)) for (const s of g.samples?.items ?? []) expect(deck.has(s.text.toLowerCase()), s.text).toBe(false);
+    expect(GUIDE.G36.cases!.items.map((c) => c.tone)).toEqual(["ok", "bad", "warn"]);
   });
 });
 

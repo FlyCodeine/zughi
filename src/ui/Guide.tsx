@@ -29,6 +29,7 @@ export function GuideBody({ gid, n }: { gid: string; n: number }) {
       <p className="lead">{x.idea}</p>
       {n >= 3 && <Verdict gid={gid} n={n} />}
       <section><h2>Come si gioca</h2><Moves gid={gid} /></section>
+      {x.cases && <section className="cases"><h2>{x.cases.title}</h2><p>{x.cases.note}</p><ul>{x.cases.items.map((c) => <li key={c.tag} data-tone={c.tone}><h3><Icon name={c.tone === "ok" ? "check" : c.tone === "bad" ? "close" : "warn"} />{c.tag}</h3><p>{c.text}</p><dl>{c.out.map(([who, what]) => <div key={who}><dt>{who}</dt><dd>{what}</dd></div>)}</dl></li>)}</ul><p>{x.cases.more}</p></section>}
       {x.samples && <section className="samples"><h2>{x.samples.title}</h2><p className="hint">{x.samples.note}</p><ul>{x.samples.items.map((s) => <li key={s.text}><b>{s.tag}</b><strong>{s.text}</strong><span>{s.how}</span></li>)}</ul></section>}
       <section className="mores">
         <More title="Un esempio"><p>{x.example}</p></More>

@@ -9,6 +9,8 @@ export type Guide = {
   win: { who: string; how: string }[];
   example: string;
   tips: string[];
+  /** Che cosa succede in una situazione che da sola non si capisce, caso per caso. */
+  cases?: { title: string; note: string; items: { tone: "ok" | "bad" | "warn"; tag: string; text: string; out: [string, string][] }[]; more: string };
   /** Contenuti veri del gioco, da mostrare a chi non l'ha mai visto. Non devono comparire nei mazzi. */
   samples?: { title: string; note: string; items: { tag: string; text: string; how: string }[] };
 };
@@ -349,17 +351,26 @@ export const GUIDE: Record<string, Guide> = {
       "Li porti a termine quando vuoi, senza dirlo a nessuno.",
       "Quando ne completi uno, segnalo e scegli un testimone che ha visto.",
       "Se sospetti qualcuno, manda un'accusa descrivendo cosa ha fatto. Ne hai tre in tutto.",
-      "Chi è accusato ammette o nega. Se non siete d'accordo, alla fine decide un arbitro.",
+      "Chi è accusato ammette o nega. Se nega puoi crederci e perdere un punto, oppure chiedere un arbitro a fine partita.",
       "A fine tempo i testimoni confermano e si scoprono tutti gli incarichi.",
     ],
     win: [
       { who: "Incarico riuscito", how: "vale 1, 2 o 3 punti, se il testimone conferma e nessuno ti ha scoperto in tempo." },
       { who: "Accusa giusta", how: "+1 punto, e l'incarico scoperto non vale più nulla." },
-      { who: "Accusa sbagliata", how: "−1 punto." },
+      { who: "Accusa sbagliata", how: "−1 punto a chi accusa. Per chi è accusato non cambia niente." },
       { who: "Vince", how: "chi ha più punti alla fine." },
     ],
     example: "Il tuo incarico è «Fai partire un applauso spontaneo». Aspetti che qualcuno porti il dolce e cominci a battere le mani. Se ti seguono, è fatta.",
-    tips: ["Fai anche cose strane a caso: chi ti accusa per sbaglio perde un punto.", "Accusa entro un minuto: dopo non vale più.", "Chi arriva tardi può entrare a partita iniziata."],
+    tips: ["Fai anche cose strane a caso: chi ti accusa per sbaglio perde un punto.", "Se vedi qualcosa di strano accusa subito: un minuto dopo che l'incarico è segnato come fatto è tardi.", "Chi arriva tardi può entrare a partita iniziata."],
+    cases: {
+      title: "Che cosa succede se accusi", note: "Scegli una persona e scrivi che cosa ha fatto, per esempio «Marta ha spento la luce apposta». L'accusa arriva sul telefono di Marta, che deve rispondere. Hai tre accuse in tutta la partita.",
+      items: [
+        { tone: "ok", tag: "Era un incarico", text: "Marta lo ammette.", out: [["Tu", "+1 punto."], ["Marta", "Quell'incarico non le dà più punti, anche se l'aveva già finito. Gli altri due restano validi."]] },
+        { tone: "bad", tag: "Non era un incarico", text: "Marta dice che non c'entra e tu le credi.", out: [["Tu", "−1 punto."], ["Marta", "Non perde e non guadagna niente. I suoi incarichi restano segreti."]] },
+        { tone: "warn", tag: "Marta nega, ma non le credi", text: "Chiedi un arbitro. A fine partita una terza persona legge i tre incarichi di Marta e decide.", out: [["Hai ragione", "+1 punto a te, e Marta perde quell'incarico."], ["Hai torto", "−1 punto a te, e per Marta non cambia niente."]] },
+      ],
+      more: "Se più persone scoprono lo stesso incarico, il punto va solo a chi ha accusato per primo. Se accusi più di un minuto dopo che l'incarico è stato segnato come fatto, è tardi: non vinci e non perdi punti, e l'accusa ti torna indietro.",
+    },
     samples: {
       title: "Che incarichi ti capitano?", note: "Questi sono solo esempi: in partita ne escono altri, così nessuno vi smaschera.",
       items: [
@@ -367,7 +378,6 @@ export const GUIDE: Record<string, Guide> = {
         { tag: "Medio, 2 punti", text: "Fai imitare a qualcuno la voce di un parente.", how: "Chiedi com'era lo zio al telefono. Nessuno resiste a rifare lo zio." },
         { tag: "Difficile, 3 punti", text: "Fai cantare «Tanti auguri» a chi non compie gli anni.", how: "Spegni la luce, entra con un dolce qualsiasi e comincia tu." },
         { tag: "Difficile, 3 punti", text: "Fai litigare tutto il tavolo su come si chiama la punta del pane.", how: "Butta lì «culetto» e poi di' che è sbagliato." },
-        { tag: "Se ti accusano", text: "«Hai spento la luce apposta!»", how: "Se era un incarico lo perdi, e chi ti ha visto prende un punto. Se non lo era, il punto lo perde chi accusa." },
       ],
     },
   },
