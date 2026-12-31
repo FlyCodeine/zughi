@@ -25,6 +25,9 @@ export function moves(v: View, rnd: (n: number) => number): Act[] {
     if (b.t === "choose" && !b.decoy) { b.options.forEach((o) => out.push({ k: b.k, v: o.id })); if (b.pass) out.push({ k: b.k, v: b.pass }); }
     if (b.t === "buttons") b.items.forEach((i) => !["again", "lobby", "test-sound", "optout", "skip", "swap", "stop", "retry"].includes(i.act.k) && out.push(i.act));
     if (b.t === "grid" && b.k) b.words.forEach((_, i) => out.push({ k: b.k!, v: String(i) }));
+    if (b.t === "draw" && b.ink !== undefined) { out.push({ k: b.k, v: "000A9V0A" }); return; }
+    if (b.t === "dial" && b.k) out.push({ k: b.k, v: String(rnd(101)) });
+    if (b.t === "bid") b.min.forEach((q, f) => { if (q) for (let i = 0; i < 3; i++) out.push({ k: b.k, v: `${Math.min(b.max, q + (i && rnd(3)))},${f}` }); });
     if (b.t === "draw") out.push({ k: b.k, v: `0${rnd(3)}` + Array.from({ length: 2 + rnd(30) }, () => "0A9").join(".00").replace(/\.00/g, "") });
     if (b.t === "compose") out.push({ k: b.k, v: [...new Set(Array.from({ length: 1 + rnd(8) }, () => rnd(b.words.length)))].join() });
     if (b.t === "input" && b.k === "ice") out.push({ k: b.k, v: Array.from({ length: 6 }, () => "parola" + "abcdefghilmnopqrstuvz"[rnd(20)]).join(" ") });

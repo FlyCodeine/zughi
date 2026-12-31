@@ -1,19 +1,20 @@
 import { memo, useMemo, useRef, useState, type PointerEvent } from "react";
 import type { Block } from "../core/types";
-import { decode, encode, INK_NAMES, INKS, MAX_DRAW, path, thin, WIDTHS, type Stroke } from "../core/draw";
+import { decode, encode, INK_NAMES, INKS, MAX_DRAW, PALETTE, path, thin, WIDTHS, type Stroke } from "../core/draw";
 import { useDraft, type OnAct } from "./Play";
 
 const Lines = memo(({ list }: { list: Stroke[] }) => <>{list.map((s, i) => <path key={i} d={path(s.p)} stroke={INKS[s.c]} strokeWidth={WIDTHS[s.w]} fill="none" strokeLinecap="round" strokeLinejoin="round" />)}</>);
 
-export function Pic({ d, caption }: { d: string; caption?: string }) {
+export function Pic({ d, caption, legend }: Pick<Extract<Block, { t: "pic" }>, "d" | "caption" | "legend">) {
   const list = useMemo(() => decode(d), [d]);
-  return <figure className="pic"><svg viewBox="0 0 512 512" role="img" aria-label="Disegno"><Lines list={list} /></svg>{caption && <figcaption>{caption}</figcaption>}</figure>;
+  return <figure className="pic"><svg viewBox="0 0 512 512" role="img" aria-label="Disegno"><Lines list={list} /></svg>{caption && <figcaption>{caption}</figcaption>}{legend && <ul className="legend">{legend.map((x) => <li key={x.ink} data-now={x.now || undefined}><i style={{ background: INKS[x.ink] }} />{x.name}</li>)}</ul>}</figure>;
 }
 
 export function Draw({ b, onAct }: { b: Extract<Block, { t: "draw" }>; onAct: OnAct }) {
   const [first, keep] = useDraft(b.k, (v) => onAct({ k: b.k, v }));
   const [list, setList] = useState<Stroke[]>(() => decode(first)), [live, setLive] = useState<[number, number][]>([]), [c, setC] = useState(0), [w, setW] = useState(0), [full, setFull] = useState(false);
   const pts = useRef<[number, number][]>([]), pen = useRef<number | null>(null);
+  const one = b.ink !== undefined, base = useMemo(() => decode(b.base ?? ""), [b.base]);
   const save = (l: Stroke[]) => { setList(l); keep(encode(l)); };
   const at = (e: { clientX: number; clientY: number }, el: Element): [number, number] => { const r = el.getBoundingClientRect(); return [Math.max(0, Math.min(511, ((e.clientX - r.left) / r.width) * 512)), Math.max(0, Math.min(511, ((e.clientY - r.top) / r.height) * 512))]; };
   const down = (e: PointerEvent<SVGSVGElement>) => {
@@ -32,7 +33,7 @@ export function Draw({ b, onAct }: { b: Extract<Block, { t: "draw" }>; onAct: On
   const up = (e: PointerEvent<SVGSVGElement>) => {
     if (pen.current !== e.pointerId) return;
     pen.current = null;
-    const next = [...list, { c, w, p: thin(pts.current) }];
+    const next = one ? [{ c: b.ink!, w: 0, p: thin(pts.current) }] : [...list, { c, w, p: thin(pts.current) }];
     setLive([]);
     if (encode(next).length > MAX_DRAW) return setFull(true);
     save(next);
@@ -42,14 +43,14 @@ export function Draw({ b, onAct }: { b: Extract<Block, { t: "draw" }>; onAct: On
   return (
     <div className="sketch">
       <svg className="sheetpad" viewBox="0 0 512 512" role="img" aria-label="Foglio da disegno" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
-        {!b.blind && <><Lines list={list} />{live.length > 0 && <Lines list={[{ c, w, p: live }]} />}</>}
+        <Lines list={base} />{!b.blind && <>{!(one && live.length) && <Lines list={list} />}{live.length > 0 && <Lines list={[{ c: b.ink ?? c, w: one ? 0 : w, p: live }]} />}</>}
       </svg>
-      <div className="inks" role="radiogroup" aria-label="Colore">{INKS.map((x, i) => <button key={x} role="radio" aria-checked={c === i} aria-label={INK_NAMES[i]} onClick={() => setC(i)}><i style={{ background: x }}>{i === 1 && "G"}</i></button>)}</div>
+      {one ? <p className="hint">{list.length ? "Non ti piace? Disegnalo di nuovo, finché non lo confermi." : "Un tratto solo, senza staccare il dito."}</p> : <><div className="inks" role="radiogroup" aria-label="Colore">{INKS.slice(0, PALETTE).map((x, i) => <button key={x} role="radio" aria-checked={c === i} aria-label={INK_NAMES[i]} onClick={() => setC(i)}><i style={{ background: x }}>{i === 1 && "G"}</i></button>)}</div>
       <div className="nibs">
         <div className="nibs" role="radiogroup" aria-label="Spessore" style={{ flex: 2.2 }}>{WIDTHS.map((x, i) => <button key={x} role="radio" aria-checked={w === i} aria-label={["Sottile", "Medio", "Grosso"][i]} onClick={() => setW(i)}><i style={{ width: 5 + i * 8, height: 5 + i * 8 }} /></button>)}</div>
         <button disabled={!list.length} onClick={() => undo(list.slice(0, -1))}>Annulla</button>
         <button disabled={!list.length} onClick={() => undo([])}>Pulisci</button>
-      </div>
+      </div></>}
       {full && <p className="hint bad" role="status">Il foglio è pieno: annulla qualche tratto oppure consegna.</p>}
       <button className="btn main" disabled={!list.length} onClick={send}>{b.confirm}</button>
     </div>

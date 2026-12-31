@@ -14,8 +14,13 @@ export type Block =
   /** Con `auto` il testo parte da solo quando scade il tempo; con `long` il campo ha più righe. */
   | { t: "input"; k: string; label: string; confirm: string; max: number; help?: string; auto?: boolean; long?: boolean }
   /** Foglio da disegno. Con `blind` chi disegna non vede i propri tratti. */
-  | { t: "draw"; k: string; confirm: string; blind?: boolean }
-  | { t: "pic"; d: string; caption?: string }
+  | { t: "draw"; k: string; confirm: string; blind?: boolean; /** Un solo tratto di questo colore sopra il disegno `base`. */ ink?: number; base?: string }
+  | { t: "pic"; d: string; caption?: string; legend?: { name: string; ink: number; now?: boolean }[] }
+  /** Quadrante da 0 a 100 fra due estremi. Con `k` si può muovere la lancetta; `target` mostra il bersaglio. */
+  | { t: "dial"; k?: string; left: string; right: string; value?: number; target?: number }
+  | { t: "dice"; rows: { name?: string; note?: string; dice: number[] }[]; hit?: number[] }
+  /** Dichiarazione ai dadi: per ogni faccia la quantità minima ammessa, oppure 0. La risposta è "quantità,faccia". */
+  | { t: "bid"; k: string; min: number[]; max: number; face: number; confirm: string }
   /** Frase composta toccando le parole. La risposta è l'elenco degli indici, separati da virgole. */
   | { t: "compose"; k: string; words: string[]; max: number; confirm: string }
   | { t: "buttons"; items: { label: string; act: Act; main?: boolean; ask?: string }[] }

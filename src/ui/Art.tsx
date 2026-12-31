@@ -92,6 +92,18 @@ const ART: Record<string, [string, ReactNode]> = {
   G63: ["#bfe4ef", <><path d="M21 7 C25 14 39 14 43 7 L60 17 L54 31 L48 28 V58 H16 V28 L10 31 L4 17 Z" fill={R} /><circle cx="26" cy="28" r="4.500" fill={W} /><circle cx="38" cy="26" r="3" fill={W} /><circle cx="27" cy="29" r="1.200" fill={K} /><circle cx="38" cy="26" r="1" fill={K} /><path d="M23 40 C28 48 34 34 42 42" stroke={W} strokeWidth="3.4" /></>],
   // Cravatta e valigetta
   G64: ["#d6dbe2", <><path d="M4 28 H60 V58 H4 Z" fill="#8a5a33" /><path d="M22 28 V20 H42 V28" /><path d="M4 41 H60" /><path d="M27 4 H37 L35 13 L41 42 L32 51 L23 42 L29 13 Z" fill={B} /><path d="M26 25 L38 31 M24.500 34 L39 41" stroke={W} strokeWidth="3" /></>],
+  // Tela, tratti di colori diversi e un baffo finto
+  G12: ["#ffd9b8", <><path d="M32 4 V10 M14 60 L20 46 M50 60 L44 46" /><rect x="8" y="10" width="48" height="37" rx="3" fill={W} /><path d="M15 38 C18 22 26 18 30 28" stroke={R} strokeWidth="3.600" /><path d="M30 28 C34 38 38 38 40 26" stroke={B} strokeWidth="3.600" /><path d="M40 26 C42 17 48 18 49 24" stroke={V} strokeWidth="3.600" /><circle cx="22" cy="19" r="2.600" fill={A} /></>],
+  // Quadrante con la lancetta
+  G18: ["#cfe3ff", <><path d="M4 46 A28 28 0 0 1 60 46 Z" fill={B} /><path d="M32 46 L36.900 18.400 A28 28 0 0 1 53.400 28 Z" fill={A} /><path d="M32 46 L41.600 19.700 A28 28 0 0 1 50 24.600 Z" fill={R} /><path d="M4 46 A28 28 0 0 1 60 46 Z" /><path d="M32 46 L45 24" stroke={W} strokeWidth="4.600" /><circle cx="32" cy="46" r="5" fill={K} /></>],
+  // Dizionario con il naso lungo
+  G20: ["#dff0c4", <><path d="M10 10 C10 6 13 5 16 5 H44 V52 H16 C12 52 10 54 10 57 Z" fill={R} /><path d="M10 57 C10 54 12 52 16 52 H44 V60 H14 C11 60 10 59 10 57 Z" fill={W} /><circle cx="22" cy="22" r="2.400" fill={K} /><circle cx="33" cy="22" r="2.400" fill={K} /><path d="M27 28 H57 A3.500 3.500 0 0 1 57 35 H27 Z" fill={P} /><path d="M21 42 C26 46 31 45 35 41" /></>],
+  // Bicchiere rovesciato e due dadi
+  G30: ["#f7c9a9", <><path d="M14 40 L20 7 H44 L50 40 Z" fill="#8a5a33" /><path d="M18 18 H46" /><path d="M12 40 H52" strokeWidth="4" /><rect x="8" y="42" width="18" height="18" rx="4" fill={W} /><rect x="34" y="42" width="18" height="18" rx="4" fill={A} /><circle cx="13.500" cy="47.500" r="1.500" fill={K} /><circle cx="20.500" cy="54.500" r="1.500" fill={K} /><circle cx="17" cy="51" r="1.500" fill={K} /><circle cx="43" cy="51" r="3" fill={K} /></>],
+  // Martelletto del giudice
+  G39: ["#d8cdf0", <><path d="M8 52 H42 V59 H8 Z" fill="#8a5a33" /><path d="M34 27 L58 49 L54 54 L30 32 Z" fill={A} /><path d="M12 25 L31 6 L42 17 L23 36 Z" fill="#8a5a33" /><path d="M8 25 L12 21 L27 36 L23 40 Z M27 6 L31 2 L46 17 L42 21 Z" fill={R} /><path d="M18 45 V49 M28 45 V49" /></>],
+  // Tre carte in salita con il numero coperto
+  G65: ["#fbe3a4", <><rect x="4" y="36" width="18" height="24" rx="3" fill={W} /><rect x="23" y="22" width="18" height="24" rx="3" fill={A} /><rect x="42" y="8" width="18" height="24" rx="3" fill={R} /><path d="M11 43 L13.500 41 V54" strokeWidth="3" /><path d="M29 30 C29 26 35 26 35 30 C35 33 32 33 32 36" strokeWidth="3" /><circle cx="32" cy="40.500" r="1" fill={K} /><path d="M46.500 15 L49 13 V26" stroke={W} strokeWidth="2.600" /><path d="M53 15 V25" stroke={W} strokeWidth="6" /><path d="M27 58 H52 M46 53 L52 58 L46 63" /></>],
 };
 
 /** Il riquadro illustrato di un gioco. Chi non ha ancora un disegno usa il seme della famiglia. */

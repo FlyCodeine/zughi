@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useId, useRef, useState, type Mut
 import type { Act, Block, View } from "../core/types";
 import { boomSound, hush, keepAwake, signal, speak, tickSound, unlockAudio, vibraPref } from "../device/device";
 import { Icon } from "./Art";
+import { Bid, Dial, Dice } from "./Board";
 import { Compose, Draw, Pic } from "./Draw";
 
 export type OnAct = (a: Act) => void;
@@ -196,7 +197,10 @@ export function Blocks({ blocks, onAct, error }: { blocks: Block[]; onAct: OnAct
       case "choose": return <Choose key={k} b={b} onAct={onAct} />;
       case "input": return <Input key={k} b={b} onAct={onAct} error={error} />;
       case "draw": return <Draw key="draw" b={b} onAct={onAct} />;
-      case "pic": return <Pic key={k} d={b.d} caption={b.caption} />;
+      case "pic": return <Pic key={k} d={b.d} caption={b.caption} legend={b.legend} />;
+      case "dial": return <Dial key="dial" b={b} onAct={onAct} />;
+      case "dice": return <Dice key={k} b={b} />;
+      case "bid": return <Bid key={k} b={b} onAct={onAct} />;
       case "compose": return <Compose key="compose" b={b} onAct={onAct} />;
       case "hands": return <Hands key={k} b={b} />;
       case "track": return <Track key={k} b={b} />;

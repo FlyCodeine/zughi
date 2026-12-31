@@ -12,7 +12,7 @@ Giochi da fare con gli amici nella stessa stanza. Ognuno usa il proprio telefono
 
 Diciannove sono giocabili adesso, da 3 a 99 persone:
 
-Killer, Lupi e contadini, Impostore, Infiltrato cieco, Luogo segreto, Il mimetico, Domanda sbagliata, Notte di scambi, Parole vietate, Bigliettini, La bomba, Non ho mai, Chi è più probabile che, Il gregge, Minoranza, Missioni segrete, Sette diverse, Lingua inventata, Palio dei balordi, Telefono disegnato, "Chi, cosa, dove, quando", Battuta pronta, Carte cattive, Magliette orribili, Il colloquio.
+Killer, Lupi e contadini, Impostore, Infiltrato cieco, Luogo segreto, Il mimetico, Domanda sbagliata, Notte di scambi, Parole vietate, Bigliettini, La bomba, Non ho mai, Chi è più probabile che, Il gregge, Minoranza, Missioni segrete, Sette diverse, Lingua inventata, Palio dei balordi, Telefono disegnato, "Chi, cosa, dove, quando", Battuta pronta, Carte cattive, Magliette orribili, Il colloquio, Falso artista, Sintonia, Dizionario bugiardo, Dadi bugiardi, Il tribunale, Da 1 a 100.
 
 Sotto ogni gioco c'è scritto a quale gioco si ispira. Zughi non è collegato ai loro editori.
 

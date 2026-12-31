@@ -256,3 +256,19 @@ textarea { resize: none; }
 .tiles { display: flex; flex-wrap: wrap; gap: .4rem; }
 .compose button.w { min-height: 44px; padding: .3rem .75rem; border: 2px solid var(--line); border-radius: 8px; background: var(--cloth-deep); font-weight: 700; } .compose .line button.w { background: var(--amber); border-color: var(--amber); color: #10241a; }
 .compose .tiles button.w:disabled { opacity: .35; }
+
+.legend { display: flex; flex-wrap: wrap; gap: .15rem .9rem; padding: .6rem .8rem .7rem; border-top: 2px solid var(--paper-2); font-size: .9375rem; font-weight: 700; }
+.legend li { display: flex; align-items: center; gap: .4rem; } .legend i { width: .9rem; height: .9rem; border-radius: 50%; } .legend [data-now] { text-decoration: underline 3px; text-underline-offset: 4px; }
+/* Quadrante */
+.dial { display: grid; gap: .5rem; padding: 1rem; background: var(--paper); color: var(--ink); border-radius: var(--r-card); }
+.dial svg { display: block; width: 100%; height: auto; } .dial[data-live] svg { touch-action: none; cursor: grab; }
+.dial .ends { display: flex; justify-content: space-between; gap: 1.5rem; font-family: var(--head); font-weight: 600; font-size: 1.125rem; line-height: 1.15; } .dial .ends span { max-width: 48%; overflow-wrap: anywhere; } .dial .ends span + span { text-align: right; }
+input[type="range"]:not([type="radio"]) { min-height: 44px; padding: 0; border: 0; background: none; accent-color: var(--suit-red); }
+/* Dadi */
+.dice { display: grid; gap: .6rem; } .dice li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem .8rem; font-weight: 700; } .dice li small { font-weight: 500; font-size: .9375rem; }
+.dice .row { gap: .35rem; flex-wrap: nowrap; } .die { width: 2.4rem; height: 2.4rem; flex: none; } .die.off { opacity: .35; }
+.face .dice li { justify-content: center; } .face .die { width: 2.7rem; height: 2.7rem; }
+.bid { display: grid; gap: .8rem; } .bid .faces { display: grid; grid-template-columns: repeat(6, 1fr); gap: .3rem; }
+.bid .faces button { display: grid; place-items: center; min-height: 52px; padding: 0; border: 3px solid transparent; border-radius: 10px; background: none; } .bid .faces .die { width: min(2.6rem, 100%); height: auto; }
+.bid .faces [aria-checked="true"] { border-color: var(--amber); } .bid .faces button:disabled { opacity: .3; }
+.bid .stepper { justify-content: center; } .bid .stepper b { min-width: 3rem; text-align: center; font-size: 2.25rem; font-variant-numeric: tabular-nums; }

@@ -1,19 +1,21 @@
 /** Disegni compatti: ogni tratto è colore, spessore e punti da tre caratteri su un foglio 512 × 512. */
 export type Stroke = { c: number; w: number; p: [number, number][] };
-export const INKS = ["#10241a", "#ffffff", "#c62828", "#f2a11f", "#2e8b57", "#2457a6", "#8a5a33", "#ef7fa8"];
-export const INK_NAMES = ["Nero", "Gomma", "Rosso", "Arancio", "Verde", "Blu", "Marrone", "Rosa"];
+export const INKS = ["#10241a", "#ffffff", "#c62828", "#f2a11f", "#2e8b57", "#2457a6", "#8a5a33", "#ef7fa8", "#7b3fa0", "#18a3a3", "#8b8f94"];
+/** Colori offerti a chi disegna liberamente. */
+export const PALETTE = 8;
+export const INK_NAMES = ["Nero", "Gomma", "Rosso", "Arancio", "Verde", "Blu", "Marrone", "Rosa", "Viola", "Turchese", "Grigio"];
 export const WIDTHS = [5, 14, 38];
 export const MAX_DRAW = 8000;
 const A = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_";
-const SHAPE = /^[0-7][0-2](?:[\w-]{3})+(?:\.[0-7][0-2](?:[\w-]{3})+)*$/;
+const SHAPE = /^[0-9a][0-2](?:[\w-]{3})+(?:\.[0-9a][0-2](?:[\w-]{3})+)*$/;
 const lim = (n: number) => Math.max(0, Math.min(511, Math.round(n)));
 
 export const validDraw = (s: unknown): s is string => typeof s === "string" && s.length <= MAX_DRAW && SHAPE.test(s);
-export const encode = (list: Stroke[]) => list.filter((s) => s.p.length).map((s) => `${s.c}${s.w}${s.p.map(([x, y]) => { const n = lim(x) * 512 + lim(y); return A[n >> 12] + A[(n >> 6) & 63] + A[n & 63]; }).join("")}`).join(".");
+export const encode = (list: Stroke[]) => list.filter((s) => s.p.length).map((s) => `${s.c.toString(36)}${s.w}${s.p.map(([x, y]) => { const n = lim(x) * 512 + lim(y); return A[n >> 12] + A[(n >> 6) & 63] + A[n & 63]; }).join("")}`).join(".");
 export function decode(s: string): Stroke[] {
   if (!validDraw(s)) return [];
   return s.split(".").map((t) => ({
-    c: Number(t[0]), w: Number(t[1]),
+    c: parseInt(t[0], 36), w: Number(t[1]),
     p: Array.from({ length: (t.length - 2) / 3 }, (_, i) => { const [a, b, c] = [...t.slice(2 + i * 3, 5 + i * 3)].map((x) => A.indexOf(x)), n = a * 4096 + b * 64 + c; return [n >> 9, n & 511] as [number, number]; }),
   }));
 }

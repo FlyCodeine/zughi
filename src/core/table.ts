@@ -1,6 +1,7 @@
 import deck from "../content/mazzi.json";
 import extra from "../content/extra.json";
 import { quarta } from "../content/quarta";
+import { quinta } from "../content/quinta";
 import { seconda } from "../content/seconda";
 import { MAX_DRAW } from "./draw";
 import { GAMES } from "./games";
@@ -25,7 +26,7 @@ export type Shown = {
   seats: SeatInfo[]; gid: string | null; pick: string | null; opts: Record<string, string>; rounds: number; note?: string; view: View | null;
 };
 
-const CARDS = [...(deck as any[]), ...(extra as any[]), ...seconda, ...quarta];
+const CARDS = [...(deck as any[]), ...(extra as any[]), ...seconda, ...quarta, ...quinta];
 
 export const newTable = (code: string, one: boolean): Table => ({
   code, one, seats: [], host: "", locked: false, gid: null, opts: {}, g: null, scores: {}, rounds: 0, seen: {}, paused: null, nextId: 1,

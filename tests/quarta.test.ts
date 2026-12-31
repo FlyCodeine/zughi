@@ -27,7 +27,7 @@ describe("disegni", () => {
     expect(decode(encode(s))).toEqual(s);
   });
   it("respinge tutto il resto", () => {
-    for (const x of ["", "00", "80AAA", "03AAA", "00AA", "00AAA.", "<svg>", "00A A", `00${"AAA".repeat(MAX_DRAW)}`, undefined, 5]) expect(validDraw(x)).toBe(false);
+    for (const x of ["", "00", "b0AAA", "03AAA", "00AA", "00AAA.", "<svg>", "00A A", `00${"AAA".repeat(MAX_DRAW)}`, undefined, 5]) expect(validDraw(x)).toBe(false);
   });
   it("semplifica una linea dritta e tiene gli angoli", () => {
     expect(thin(Array.from({ length: 50 }, (_, i) => [i, i]))).toEqual([[0, 0], [49, 49]]);
