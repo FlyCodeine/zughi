@@ -67,12 +67,6 @@ function afterConfirm(g: G, ctx: Ctx, force = false) {
 
 export const g36: Game = {
   id: "G36", modes: { one: false, many: true }, min: 4, max: 99,
-  how: [
-    "Ognuno riceve tre incarichi segreti, da 1, 2 e 3 punti. Portateli a termine durante la serata senza farvi notare.",
-    "Quando ne completi uno, segnalo e scegli un testimone: confermerà alla fine.",
-    "Se sospetti qualcuno, descrivi cosa ha fatto. Se hai ragione prendi un punto e il suo incarico salta, se sbagli ne perdi uno.",
-    "Il telefono può stare in tasca. Chi arriva tardi al tavolo gioca lo stesso.",
-  ],
   options: [{ id: "h", label: "Durata", choices: [{ v: "1", label: "1 ora" }, { v: "2", label: "2 ore" }, { v: "3", label: "3 ore" }, { v: "4", label: "4 ore" }], def: "2" }],
   start(g, ctx) {
     g.d = { mis: Object.fromEntries(g.players.map((p) => [p, give(ctx)])), acc: [], ui: {}, seq: 0 } satisfies D;

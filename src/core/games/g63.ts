@@ -52,12 +52,6 @@ function finish(g: G, ctx: Ctx) {
 
 export const g63: Game = {
   id: "G63", modes: { one: false, many: true }, min: 3, max: 10,
-  how: [
-    "Ognuno fa due disegni, quello che vuole.",
-    "Poi ognuno scrive tre frasi da maglietta, senza sapere che disegni ci sono.",
-    "Il sito mescola tutto: ricevete disegni e scritte degli altri e ne fate una maglietta.",
-    "Le magliette si sfidano a due a due. Quella che resta in piedi vince.",
-  ],
   options: [{ id: "time", label: "Tempo per ogni disegno", choices: [{ v: "60", label: "1 minuto" }, { v: "90", label: "1 e mezzo" }, { v: "150", label: "2 e mezzo" }], def: "90" }],
   start(g, ctx) {
     g.d = { turn: 0, pics: [], lines: [], now: {}, offer: {}, half: {}, shirts: [], champ: 0, at: 0, votes: {}, last: null, run: 0 } satisfies D;

@@ -38,12 +38,6 @@ function finish(g: G, ctx: Ctx) {
 
 export const g20: Game = {
   id: "G20", modes: { one: false, many: true }, min: 3, max: 10,
-  how: [
-    "Esce una parola italiana vera che quasi nessuno conosce.",
-    "Ognuno inventa una definizione credibile. Il sito ci mette in mezzo quella giusta.",
-    "Votate quella che vi sembra vera. Due punti se la trovate.",
-    "Un punto per ogni persona che crede alla tua. Vince chi mente meglio.",
-  ],
   options: [{ id: "n", label: "Parole", choices: [{ v: "4", label: "4" }, { v: "6", label: "6" }, { v: "8", label: "8" }], def: "6" }],
   start(g, ctx) {
     g.d = { round: 0, word: "", def: "", ans: {}, know: {}, knew: [], ids: [], votes: {}, pts: Object.fromEntries(g.players.map((p) => [p, 0])), gain: {}, best: null } satisfies D;

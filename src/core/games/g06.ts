@@ -20,13 +20,6 @@ function finish(g: G, kind: "free" | "guessed" | "caught", ctx: Ctx) {
 
 export const g06: Game = {
   id: "G06", modes: { one: true, many: true }, min: 3, max: 8, options: [],
-  how: [
-    "Al centro ci sono sedici parole. Tutti sanno qual è quella segreta, tranne il mimetico.",
-    "Avete trenta secondi per preparare una parola collegata, poi un solo giro veloce.",
-    "Vietato dire le parole della griglia. Ripetere un indizio già detto si può.",
-    "Si vota. Il mimetico scoperto può ancora indicare la casella giusta.",
-    "Non scoperto vale 2 punti, scoperto ma preciso 1. Altrimenti 2 a tutti gli altri. Si gioca a 5.",
-  ],
   start: cards,
   act(g, w, a, ctx) {
     if (votePhase(g)) return voteAct(g, w, a, ctx, (x) => this.voted!(g, x, ctx));

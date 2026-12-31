@@ -67,12 +67,6 @@ const ended = (g: G, p: string) => mine(g, p) >= d(g).per || d(g).full.includes(
 
 export const g15: Game = {
   id: "G15", modes: { one: true, many: true }, min: 4, max: 20,
-  how: [
-    "Ognuno scrive dei biglietti: persone, cose, luoghi, film. Finiscono tutti in un solo mazzo.",
-    "A squadre, trenta secondi a turno: uno suggerisce, i compagni indovinano.",
-    "Stesse parole per tre manche: prima si descrive, poi una parola sola, infine solo mimo.",
-    "Ogni biglietto indovinato vale un punto. Vince il totale delle tre manche.",
-  ],
   options: [
     { id: "deck", label: "Biglietti", choices: [{ v: "own", label: "Li scriviamo noi" }, { v: "auto", label: "Mazzo pronto" }], def: "own" },
     { id: "size", label: "Quanti", choices: [{ v: "40", label: "40" }, { v: "24", label: "24" }], def: "40" },

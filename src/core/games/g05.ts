@@ -19,12 +19,6 @@ const guess = (g: G, place: string, ctx: Ctx) => finish(g, place === d(g).place,
 
 export const g05: Game = {
   id: "G05", modes: { one: true, many: true }, min: 4, max: 8, options: [],
-  how: [
-    "Siete tutti nello stesso posto, ognuno con un mestiere. Solo la spia non sa dove si trova.",
-    "Uno fa una domanda a un altro. Chi risponde fa la domanda successiva, ma non a chi gliel'ha appena fatta.",
-    "Ognuno può fermare il tempo una volta e accusare. Serve l'accordo di tutti, tranne l'accusato.",
-    "La spia può dichiarare il luogo in ogni momento, una sola volta. Se è giusto vince.",
-  ],
   start(g, ctx) {
     const c = ctx.draw("G05"), jobs = shuffle(c.jobs as string[], ctx), spy = pick(g.players, ctx);
     const others = shuffle((c.all as string[]).filter((x) => x !== c.place), ctx).slice(0, 15);

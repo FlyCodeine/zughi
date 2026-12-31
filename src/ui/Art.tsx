@@ -104,6 +104,24 @@ const ART: Record<string, [string, ReactNode]> = {
   G39: ["#d8cdf0", <><path d="M8 52 H42 V59 H8 Z" fill="#8a5a33" /><path d="M34 27 L58 49 L54 54 L30 32 Z" fill={A} /><path d="M12 25 L31 6 L42 17 L23 36 Z" fill="#8a5a33" /><path d="M8 25 L12 21 L27 36 L23 40 Z M27 6 L31 2 L46 17 L42 21 Z" fill={R} /><path d="M18 45 V49 M28 45 V49" /></>],
   // Tre carte in salita con il numero coperto
   G65: ["#fbe3a4", <><rect x="4" y="36" width="18" height="24" rx="3" fill={W} /><rect x="23" y="22" width="18" height="24" rx="3" fill={A} /><rect x="42" y="8" width="18" height="24" rx="3" fill={R} /><path d="M11 43 L13.500 41 V54" strokeWidth="3" /><path d="M29 30 C29 26 35 26 35 30 C35 33 32 33 32 36" strokeWidth="3" /><circle cx="32" cy="40.500" r="1" fill={K} /><path d="M46.500 15 L49 13 V26" stroke={W} strokeWidth="2.600" /><path d="M53 15 V25" stroke={W} strokeWidth="6" /><path d="M27 58 H52 M46 53 L52 58 L46 63" /></>],
+  // Miccia tagliata su un ingranaggio
+  G09: ["#cfd6dc", <><path d="M27 8 H37 L38 15 L44 18 L51 15 L56 23 L51 28 V36 L56 41 L51 49 L44 46 L38 49 L37 56 H27 L26 49 L20 46 L13 49 L8 41 L13 36 V28 L8 23 L13 15 L20 18 L26 15 Z" fill={B} /><circle cx="32" cy="32" r="10" fill={W} /><path d="M6 58 L30 34 M36 28 L58 6" stroke={R} strokeWidth="5" /></>],
+  // Due porte e una bomba in mezzo
+  G10: ["#f4c4b4", <><path d="M4 8 H24 V58 H4 Z" fill={R} /><path d="M40 8 H60 V58 H40 Z" fill={B} /><circle cx="19" cy="34" r="2" fill={A} /><circle cx="45" cy="34" r="2" fill={A} /><path d="M24 22 H38 M38 22 L33 17 M38 22 L33 27 M40 44 H26 M26 44 L31 39 M26 44 L31 49" strokeWidth="3" /></>],
+  // Griglia di parole con la casella nera
+  G16: ["#cde3d8", <>{[0, 1, 2].flatMap((y) => [0, 1, 2].map((x) => <rect key={`${x}${y}`} x={6 + x * 18} y={8 + y * 17} width="16" height="14" rx="3" fill={[R, W, B, W, K, R, B, R, W][y * 3 + x]} />))}</>],
+  // Foglietti uguali cancellati
+  G17: ["#fdeaa0", <><rect x="6" y="9" width="34" height="16" rx="3" fill={W} /><rect x="6" y="39" width="34" height="16" rx="3" fill={W} /><path d="M12 17 H34 M12 47 H34" strokeWidth="3" /><path d="M8 24 L38 10 M8 54 L38 40" stroke={R} strokeWidth="4" /><path d="M51 16 L54.500 25 L64 25.500 L56.500 31.500 L59 41 L51 35.500 L43 41 L45.500 31.500 L38 25.500 L47.500 25 Z" fill={A} /></>],
+  // Tre fumetti, uno col naso lungo
+  G26: ["#d5ecd0", <><circle cx="15" cy="20" r="11" fill={V} /><path d="M10 20 L14 24 L21 16" stroke={W} strokeWidth="3" /><circle cx="15" cy="47" r="11" fill={V} /><path d="M10 47 L14 51 L21 43" stroke={W} strokeWidth="3" /><circle cx="43" cy="33" r="15" fill={P} /><path d="M46 31 H61 A3 3 0 0 1 61 37 H46 Z" fill={P} /><circle cx="39" cy="28" r="2" fill={K} /><circle cx="48" cy="27" r="2" fill={K} /><path d="M36 41 C40 44 44 44 47 41" /></>],
+  // Occhio con righello
+  G32: ["#c8e4f4", <><path d="M4 24 C16 6 48 6 60 24 C48 42 16 42 4 24 Z" fill={W} /><circle cx="32" cy="24" r="10" fill={B} /><circle cx="32" cy="24" r="4" fill={K} /><path d="M4 46 H60 V59 H4 Z" fill={A} /><path d="M12 46 V52 M20 46 V54 M28 46 V52 M36 46 V54 M44 46 V52 M52 46 V54" /></>],
+  // Virus
+  G38: ["#dbeeb0", <><path d="M32 4 V14 M32 50 V60 M4 32 H14 M50 32 H60 M12 12 L20 20 M44 44 L52 52 M52 12 L44 20 M20 44 L12 52" strokeWidth="4" /><circle cx="32" cy="32" r="18" fill={V} /><circle cx="25" cy="28" r="3" fill={K} /><circle cx="39" cy="28" r="3" fill={K} /><path d="M24 40 C28 35 36 35 40 40" strokeWidth="3" /></>],
+  // Talpa che spunta dal buco
+  G40: ["#e8cfae", <><path d="M14 50 V30 C14 12 50 12 50 30 V50 Z" fill="#6b4a3a" /><circle cx="24" cy="30" r="2.500" fill={K} /><circle cx="40" cy="30" r="2.500" fill={K} /><ellipse cx="32" cy="37" rx="6" ry="4.500" fill={P} /><path d="M29 43 H35 V48 H29 Z" fill={W} /><path d="M4 50 C12 42 52 42 60 50 V60 H4 Z" fill="#a9754a" /><path d="M18 48 L16 54 M23 48 V54 M41 48 V54 M46 48 L48 54" stroke={P} strokeWidth="4" /></>],
+  // Due facce e manette
+  G53: ["#d2d0ee", <><circle cx="17" cy="18" r="12" fill={P} /><circle cx="47" cy="18" r="12" fill={P} /><path d="M12 17 H22 M42 17 H52" strokeWidth="5" /><path d="M14 25 H20 M44 25 L50 23" /><circle cx="18" cy="48" r="10" fill={A} /><circle cx="46" cy="48" r="10" fill={A} /><circle cx="18" cy="48" r="4.500" fill="#d2d0ee" /><circle cx="46" cy="48" r="4.500" fill="#d2d0ee" /><path d="M28 48 H36" strokeWidth="5" strokeDasharray="3 4" /></>],
 };
 
 /** Il riquadro illustrato di un gioco. Chi non ha ancora un disegno usa il seme della famiglia. */
@@ -114,10 +132,13 @@ export function GameArt({ id, family }: { id: string; family: string }) {
 }
 export const DRAWN = Object.keys(ART);
 
-export function Icon({ name }: { name: "back" | "close" | "menu" | "check" | "eye" | "cover" | "minus" | "plus" | "off" }) {
+export function Icon({ name }: { name: "back" | "close" | "menu" | "check" | "eye" | "cover" | "minus" | "plus" | "off" | "people" | "clock" | "phone" | "warn" | "no" | "next" | "flag" }) {
   const p: Record<string, string> = {
     back: "M15 5 L8 12 L15 19", close: "M6 6 L18 18 M18 6 L6 18", menu: "M5 7 H19 M5 12 H19 M5 17 H19", check: "M5 12.5 L10 17.5 L19 7",
     eye: "M2.5 12 C6 6 18 6 21.5 12 C18 18 6 18 2.5 12 Z M12 9.2 A2.8 2.8 0 1 0 12 14.8 A2.8 2.8 0 1 0 12 9.2", cover: "M3 10 C7 16 17 16 21 10 M6 14 L4.5 16.5 M12 15 V18 M18 14 L19.5 16.5",
+    people: "M8.5 11 A3.2 3.2 0 1 0 8.500 4.600 A3.2 3.2 0 1 0 8.500 11 M2.500 19.500 C2.500 12.500 14.500 12.500 14.500 19.500 M15.500 5 A3 3 0 0 1 15.500 10.800 M17.500 14 C20 14.800 21.500 16.500 21.500 19.500",
+    clock: "M12 3.500 A8.500 8.500 0 1 0 12 20.500 A8.500 8.500 0 1 0 12 3.500 M12 7.500 V12.500 L15.500 14.500", phone: "M7.500 3 H16.500 V21 H7.500 Z M11 18 H13", flag: "M6 21 V4 H18 L15 8.500 L18 13 H6", next: "M9 5 L16 12 L9 19",
+    warn: "M12 4 L21 19.500 H3 Z M12 10 V14 M12 16.800 V17", no: "M12 3.500 A8.500 8.500 0 1 0 12 20.500 A8.500 8.500 0 1 0 12 3.500 M6 6 L18 18",
     minus: "M6 12 H18", plus: "M6 12 H18 M12 6 V18", off: "M4 4 L20 20 M8.5 15.5 A5 5 0 0 1 15.5 15.5 M5.5 12 A9 9 0 0 1 10 9.4 M14.5 9.6 A9 9 0 0 1 18.5 12",
   };
   return <svg viewBox="0 0 24 24" aria-hidden="true" className="icon" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d={p[name]} /></svg>;

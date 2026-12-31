@@ -1,43 +1,25 @@
 import { useState } from "react";
-import { GAMES } from "../core/games";
-import { tavoli } from "../core/tables";
 import { Icon } from "./Art";
-import { GameCard, META, READY, SOON, minutes, origin, range } from "./Setup";
+import { SOON, minutes, origin, range } from "./Setup";
+import { FAMILY, Shelf } from "./Shelf";
 import { createRoom } from "./useRoom";
 import type { Plan } from "./App";
-
-const FAMILY: Record<string, string> = { risate: "Per ridere forte", ruoli: "Ruoli segreti", parole: "Parole e disegni", compagnia: "Per conoscersi", bluff: "Bluff e intuito", gruppi: "Grandi gruppi", nuovi: "Da provare", tavolo: "Carte, dadi e corse" };
-const longest = (t: string) => Number(t.match(/–(\d+)/)?.[1] ?? 99);
 
 export function Home({ plan, setPlan, go }: { plan: Plan; setPlan: (p: Plan) => void; go: (path: string, gid?: string) => void }) {
   const { n, one, mins } = plan;
   const [code, setCode] = useState(""), [busy, setBusy] = useState(false), [err, setErr] = useState("");
   const set = (p: Partial<Plan>) => setPlan({ ...plan, ...p });
-  const why = (id: string) => {
-    const g = GAMES[id];
-    if (one && !g.modes.one) return "Serve un telefono a testa";
-    if (!one && !g.modes.many) return "Si gioca con un solo telefono";
-    if (n < g.min) return `Servono almeno ${g.min} persone`;
-    return undefined;
-  };
-  const games = [...READY].sort((a, b) => {
-    const s = (m: typeof a) => (why(m.id) ? 1000 : 0) + (longest(m.time) > mins ? 200 : 0) + (n > GAMES[m.id].max ? 100 : 0) + Math.min(99, Math.abs(m.ideal - n));
-    return s(a) - s(b) || a.id.localeCompare(b.id);
-  });
-  // Le famiglie seguono l'ordine del loro gioco più adatto.
-  const groups = [...new Set(games.map((m) => m.family))].map((f) => [f, games.filter((m) => m.family === f)] as const);
   const create = async () => {
     setBusy(true);
     setErr("");
     try { go(`/t/${await createRoom()}`); }
     catch { setErr("Non riesco a creare il tavolo. Controlla la connessione e riprova."); setBusy(false); }
   };
-  const split = (id: string) => { const g = GAMES[id]; return n > g.max ? tavoli(n, g.min, META[id].ideal, g.max) : []; };
   return (
     <main className="home">
       <header className="hero">
         <h1>Zughi</h1>
-        <p>In veneto vuol dire giochi. Sceglietene uno e guardatevi in faccia: a ruoli, tempo e voti pensa il telefono.</p>
+        <p>In veneto vuol dire giochi. A ruoli, tempo e voti pensa il telefono.</p>
       </header>
 
       <section className="ask" aria-label="Chi gioca">
@@ -60,9 +42,9 @@ export function Home({ plan, setPlan, go }: { plan: Plan; setPlan: (p: Plan) => 
         <section className="doors">
           <button className="btn main big" disabled={busy} onClick={() => create()}>{busy ? "Preparo il tavolo…" : "Apri un tavolo"}</button>
           <form onSubmit={(e) => { e.preventDefault(); if (code.length === 4) go(`/t/${code}`); }}>
-            <label htmlFor="codice">Hanno già aperto un tavolo?</label>
             <div className="join">
-              <input id="codice" placeholder="Sigla" value={code} onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-HJ-NP-Z]/g, "").slice(0, 4))} autoComplete="off" autoCapitalize="characters" spellCheck={false} />
+              <label htmlFor="codice">Hai già una sigla?</label>
+              <input id="codice" placeholder="LUNA" value={code} onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-HJ-NP-Z]/g, "").slice(0, 4))} autoComplete="off" autoCapitalize="characters" spellCheck={false} />
               <button className="btn" disabled={code.length !== 4}>Entra</button>
             </div>
           </form>
@@ -70,23 +52,7 @@ export function Home({ plan, setPlan, go }: { plan: Plan; setPlan: (p: Plan) => 
         </section>
       )}
 
-      <div><h2>{one ? "Da giocare passandovi il telefono" : "Da giocare adesso"}</h2><p className="hint">Tocca una carta per leggere come si gioca.</p></div>
-      {groups.map(([f, list]) => (
-        <section key={f} className="family">
-          <h3>{FAMILY[f]}</h3>
-          <div className="deck">
-            {list.map((m) => {
-              const t = split(m.id);
-              return (
-                <div key={m.id}>
-                  <GameCard m={m} why={why(m.id)} onClick={() => go(`/g/${m.id}`)} />
-                  {!why(m.id) && t.length > 0 && <p className="split">{t.length} tavoli da {[...new Set(t)].join(" o ")}</p>}
-                </div>
-              );
-            })}
-          </div>
-        </section>
-      ))}
+      <Shelf n={n} one={one} mins={mins} title={one ? "Passandovi il telefono" : undefined} onPick={(id) => go(`/g/${id}`)} />
 
       <details className="soon">
         <summary>Altri {SOON.length} giochi in arrivo</summary>

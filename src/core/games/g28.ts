@@ -63,12 +63,6 @@ function next(g: G, ctx: Ctx) {
 
 export const g28: Game = {
   id: "G28", modes: { one: false, many: true }, min: 4, max: 99,
-  how: [
-    "Una domanda per tutti. Non conta la risposta giusta: conta scrivere quella che scriveranno gli altri.",
-    "Un punto a testa al gruppo più numeroso. In parità, nessun punto.",
-    "Se sei l'unico ad aver risposto da solo prendi la pecora nera: con lei non puoi vincere.",
-    "Vince chi è primo da solo con almeno otto punti e senza pecora. Al massimo quindici domande.",
-  ],
   options: [{ id: "wolf", label: "Regola", help: "Lupo solitario: un punto solo a chi dà una risposta che nessun altro ha scritto.", choices: [{ v: "no", label: "Il gregge" }, { v: "si", label: "Lupo solitario" }], def: "no" }],
   start(g, ctx) {
     g.d = { q: "", round: 0, ans: {}, into: {}, props: [], pts: Object.fromEntries(g.players.map((p) => [p, 0])), sheep: null, groups: [], news: "", void: false } satisfies D;

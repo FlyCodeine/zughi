@@ -96,12 +96,6 @@ function task(g: G, p: string): Block[] | null {
 
 export const g08: Game = {
   id: "G08", modes: { one: false, many: true }, min: 3, max: 10,
-  how: [
-    "Una carta a testa e tre al centro. Una sola notte, poi cinque minuti di discussione e un solo voto.",
-    "Di notte chiudete tutti gli occhi. Il telefono di chi conduce chiama i ruoli ad alta voce, uno alla volta. Chi ha finito tocca «Ho fatto» e la voce va avanti.",
-    "Le carte possono cambiare di mano mentre dormi: conta quella che hai alla fine, e nessuno ti avvisa.",
-    "Se esce almeno un lupo vince il villaggio, altrimenti vincono i lupi e il servo. Con meno di due voti non esce nessuno.",
-  ],
   options: [nightOption],
   voice(g) {
     const D = d(g);

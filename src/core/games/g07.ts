@@ -29,11 +29,6 @@ function vote(g: G, ctx: Ctx) {
 
 export const g07: Game = {
   id: "G07", modes: { one: false, many: true }, min: 4, max: 10,
-  how: [
-    "Tutti rispondete in privato a una domanda. L'impostore ne riceve una simile, e non lo sa.",
-    "Le risposte compaiono con il nome di chi le ha date. Poi si scopre la domanda di tutti.",
-    "L'impostore capisce solo allora e deve giustificare la sua risposta. Due minuti, poi si vota.",
-  ],
   options: [{ id: "imp", label: "Impostori", choices: [{ v: "1", label: "Uno" }, { v: "2", label: "Due" }], def: "1", when: (n) => n >= 8 }],
   start: (g, ctx) => setup(g, 0, ctx),
   act(g, w, a, ctx) {

@@ -12,7 +12,7 @@ export type Block =
   | { t: "grid"; words: string[]; mark?: number; k?: string }
   | { t: "choose"; k: string; /** Una scelta per riga, per confrontare risposte. */ wide?: boolean; prompt?: string; options: Opt[]; confirm: string; pass?: string; decoy?: boolean }
   /** Con `auto` il testo parte da solo quando scade il tempo; con `long` il campo ha più righe. */
-  | { t: "input"; k: string; label: string; confirm: string; max: number; help?: string; auto?: boolean; long?: boolean }
+  | { t: "input"; k: string; label: string; confirm: string; max: number; help?: string; auto?: boolean; long?: boolean; /** Tastiera numerica. */ num?: boolean }
   /** Foglio da disegno. Con `blind` chi disegna non vede i propri tratti. */
   | { t: "draw"; k: string; confirm: string; blind?: boolean; /** Un solo tratto di questo colore sopra il disegno `base`. */ ink?: number; base?: string }
   | { t: "pic"; d: string; caption?: string; legend?: { name: string; ink: number; now?: boolean }[] }
@@ -23,6 +23,10 @@ export type Block =
   | { t: "bid"; k: string; min: number[]; max: number; face: number; confirm: string }
   /** Frase composta toccando le parole. La risposta è l'elenco degli indici, separati da virgole. */
   | { t: "compose"; k: string; words: string[]; max: number; confirm: string }
+  /** Scelta di esattamente `n` voci. La risposta è l'elenco degli id, separati da virgole. */
+  | { t: "many"; k: string; prompt?: string; options: Opt[]; n: number; confirm: string }
+  /** Tabellone di parole. Con `k` si tocca una casella coperta e si conferma. `c` è il colore, se chi guarda può saperlo. */
+  | { t: "board"; k?: string; cells: { w: string; c?: "red" | "blue" | "none" | "dead"; open?: boolean }[] }
   | { t: "buttons"; items: { label: string; act: Act; main?: boolean; ask?: string }[] }
   | { t: "list"; two?: boolean; title?: string; items: { name: string; sub?: string; note?: string; tone?: "ok" | "bad" | "warn" }[] }
   /** Carte scoperte davanti a ognuno. */
@@ -120,7 +124,6 @@ export interface Game {
   min: number;
   max: number;
   options: OptionDef[];
-  how: string[];
   start(g: G, ctx: Ctx): void;
   act(g: G, who: Who, a: Act, ctx: Ctx): void;
   expire(g: G, ctx: Ctx): void;

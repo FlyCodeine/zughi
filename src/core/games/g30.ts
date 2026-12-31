@@ -58,12 +58,6 @@ function finish(g: G, ctx: Ctx) {
 
 export const g30: Game = {
   id: "G30", modes: { one: false, many: true }, min: 3, max: 6,
-  how: [
-    "Ognuno tira i propri dadi in segreto. Quelli di tutti contano insieme.",
-    "A turno dichiarate quanti dadi con una certa faccia ci sono sul tavolo, per esempio «cinque dadi da tre». Ogni dichiarazione deve superare la precedente.",
-    "Gli assi sono jolly: valgono come qualunque faccia.",
-    "Se non ci credi, dubiti e si scoprono i dadi. Chi ha torto ne perde uno. Vince chi resta per ultimo.",
-  ],
   options: [
     { id: "rules", label: "Regole", choices: [{ v: "perudo", label: "Complete" }, { v: "base", label: "Semplici" }], def: "perudo", help: "Complete: si dichiarano anche gli assi, si può dire «esatto» e c'è una mano speciale quando qualcuno resta con un dado." },
     { id: "dice", label: "Dadi a testa", choices: [{ v: "3", label: "3, veloce" }, { v: "5", label: "5" }], def: "5" },

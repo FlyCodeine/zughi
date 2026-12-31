@@ -44,13 +44,6 @@ function remove(g: G, p: string, why: string, resume: boolean, ctx: Ctx) {
 
 export const g04: Game = {
   id: "G04", modes: { one: true, many: true }, min: 4, max: 12, options: [],
-  how: [
-    "Quasi tutti hanno la stessa parola. Gli infiltrati ne hanno una simile, e non sanno di esserlo.",
-    "Da cinque persone c'è anche un uomo in bianco: lui sa di non avere nessuna parola.",
-    "A turno descrivete la vostra parola in quindici secondi, poi un minuto di confronto e si vota.",
-    "Chi pronuncia la propria parola esce subito. Di chi esce si scopre solo il ruolo.",
-    "Se esce l'uomo in bianco, vince da solo se indovina la parola dei civili.",
-  ],
   start(g, ctx) {
     const n = g.players.length, c = ctx.draw("G04"), flip = ctx.rnd(2);
     const inf = n < 7 ? 1 : n < 10 ? 2 : 3, p = shuffle(g.players, ctx);

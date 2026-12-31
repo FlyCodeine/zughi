@@ -11,12 +11,6 @@ function next(g: G, ctx: Ctx) {
 
 export const g22: Game = {
   id: "G22", modes: { one: true, many: false }, min: 3, max: 15,
-  how: [
-    "Il telefono è la bomba. Compare una categoria: di' una parola giusta e passalo in mano al prossimo.",
-    "Parola ripetuta o sbagliata? Il telefono resta a te finché non ne trovi un'altra.",
-    "Perde chi lo tiene quando esplode. Se succede durante il passaggio, perde chi lo sta cedendo.",
-    "Dopo dieci bombe vince chi ne ha prese meno. Vietato lanciare il telefono.",
-  ],
   options: [
     { id: "len", label: "Partita", choices: [{ v: "short", label: "Dieci bombe" }, { v: "long", label: "Tre vite a testa" }], def: "short" },
     { id: "kind", label: "Si gioca con", choices: [{ v: "cat", label: "Categorie" }, { v: "sil", label: "Sillabe" }], def: "cat" },

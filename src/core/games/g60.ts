@@ -61,12 +61,6 @@ function finish(g: G, ctx: Ctx) {
 
 export const g60: Game = {
   id: "G60", modes: { one: false, many: true }, min: 3, max: 16,
-  how: [
-    "Ognuno risponde a una domanda: chi, che cosa fa, come, quando, dove.",
-    "A ogni domanda i fogli cambiano mano a caso. Non vedi mai cosa hanno scritto gli altri.",
-    "Alla fine si aprono i fogli: ne escono frasi assurde, una a testa.",
-    "Leggetele ad alta voce e votate la migliore.",
-  ],
   options: [
     { id: "len", label: "Frase", choices: [{ v: "corta", label: "Corta" }, { v: "lunga", label: "Lunga" }], def: "lunga", help: "Corta: chi, che cosa, come, quando, dove. Lunga: anche con chi, perché e che cosa disse la gente." },
     { id: "voce", label: "Chi legge", choices: [{ v: "noi", label: "Leggiamo noi" }, { v: "tel", label: "Legge il telefono" }], def: "noi", help: "Il telefono di chi conduce legge le frasi con la sua voce impassibile." },

@@ -99,12 +99,6 @@ const score = (g: G): Block => ({ t: "list", title: "Punti", items: [...d(g).s.p
 
 export const g59: Game = {
   id: "G59", modes: { one: false, many: true }, min: 3, max: 6,
-  how: [
-    "Ognuno ha una squadra di personaggi. Per ogni gara ne sceglie uno, in segreto.",
-    "A turno si tira il dado e si avanza. Ogni personaggio ha un potere che imbroglia le regole.",
-    "Fanno punti solo i primi due al traguardo. Le ultime gare valgono di più.",
-    "Vince chi ha più punti alla fine del palio.",
-  ],
   options: [
     { id: "races", label: "Gare", choices: [{ v: "4", label: "Quattro" }, { v: "2", label: "Due, più breve" }], def: "4" },
     { id: "team", label: "Le squadre", choices: [{ v: "sorte", label: "A sorte" }, { v: "scelta", label: "Le scegliete a turno" }], def: "sorte", help: "Sceglierle è più tattico, ma allunga l'inizio." },

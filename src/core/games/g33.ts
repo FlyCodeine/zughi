@@ -50,12 +50,6 @@ function duelClose(g: G, ctx: Ctx) {
 
 export const g33: Game = {
   id: "G33", modes: { one: false, many: true }, min: 5, max: 99, options: [],
-  how: [
-    "Due opzioni, si vota in segreto. Resta in gioco solo chi ha scelto la meno votata.",
-    "Prima di ogni voto avete quarantacinque secondi per promettere, convincere e mentire.",
-    "Chi non vota è fuori. In parità restano tutti e si cambia domanda.",
-    "Chi è fuori sceglie il dilemma successivo. Si vince in uno o in due.",
-  ],
   start(g, ctx) {
     g.d = { alive: [...g.players], q: ctx.draw("G33"), ch: {}, stall: 0, next: [], news: "", tone: "ok", pairs: [], again: false, adv: [], round: 1 } satisfies D;
     go(g, "TALK", 45, ctx);

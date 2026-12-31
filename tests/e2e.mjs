@@ -1,4 +1,4 @@
-// Prove contro un server vero: node tests/e2e.mjs <minoranza|impostore|conduzione|lupi|seconda> [url]
+// Prove contro un server vero: node tests/e2e.mjs <minoranza|impostore|conduzione|lupi|seconda|sesta> [url]
 // Ogni parte usa un tavolo suo: si possono lanciare insieme (npm run e2e).
 import assert from "node:assert/strict";
 import WebSocket from "ws";
@@ -213,6 +213,42 @@ async seconda() {
     console.log("ok  Notte di scambi in 6: due fasi, telefoni chiamati", seen.join(" e "));
   };
   await Promise.all([domanda(), gregge(), missioni(), scambi()]);
+},
+async sesta() {
+  const start = async (P, gid, opts) => { P[0].send({ t: "start", gid, opts }); await until(() => P.every((p) => p.s.view?.game === gid), gid); };
+  const step = async (P, f) => { const id = P[0].s.view.phaseId; f(); await until(() => P.every((p) => p.s.view.phaseId !== id), "fase dopo " + P[0].s.view.title); };
+  const occhio = async () => {
+    const { P } = await room(12), h = P[0];
+    await start(P, "G32", { n: "5" });
+    P[3].act({ k: "est", v: "boh" }); await until(() => P[3].errs.includes("BAD_NUMBER"), "numero non valido");
+    for (let q = 0; q < 5; q++) {
+      await step(P, () => P.forEach((p, i) => p.act({ k: "est", v: String(10 ** (i % 6)) })));
+      await step(P, () => P.forEach((p) => p.act({ k: "bet", v: choose(p.s.view).options[0].id })));
+      await step(P, () => h.act({ k: "next" }));
+    }
+    assert(h.s.view.ended); console.log("ok  A occhio in 12:", h.s.view.blocks[0].text);
+  };
+  const codice = async () => {
+    const { P } = await room(6), h = P[0];
+    await start(P, "G16"); await step(P, () => h.act({ k: "next" }));
+    const board = (p) => p.s.view.blocks.find((b) => b.t === "board").cells;
+    assert.equal(P.filter((p) => board(p).every((c) => c.c)).length, 2); assert.equal(P.filter((p) => board(p).every((c) => !c.c)).length, 4);
+    const cap = P.find((p) => has(p.s.view, "clue")), dead = board(cap).findIndex((c) => c.c === "dead");
+    cap.act({ k: "clue", v: "zzz" }); await until(() => has(cap.s.view, "num"), "quante parole");
+    await step(P, () => cap.act({ k: "num", v: "1" }));
+    const mate = P.find((p) => p.s.view.blocks.some((b) => b.t === "board" && b.k)); mate.act({ k: "word", v: String(dead) });
+    await until(() => P.every((p) => p.s.view.ended), "parola nera"); console.log("ok  Parole in codice in 6: i colori solo ai capitani, la nera chiude la partita");
+  };
+  const contagio = async () => {
+    const { P } = await room(12), h = P[0];
+    await start(P, "G38"); await step(P, () => h.act({ k: "next" }));
+    const num = (p) => JSON.stringify(p.s.view.blocks).match(/Il tuo numero: (\d+)/)[1], n = P.map(num);
+    assert.equal(new Set(n).size, 12);
+    await step(P, () => { P.forEach((p, i) => p.act({ k: "meet", v: n[i ^ 1] })); });
+    const ill = P.filter((p) => JSON.stringify(p.s.view.cover).includes('"title":"Infetto"')).length;
+    assert.equal(ill, 2); console.log("ok  Contagio in 12: sei incontri, gli infetti passano da uno a due");
+  };
+  await Promise.all([occhio(), codice(), contagio()]);
 },
 };
 assert(parts[part], "Parte sconosciuta: " + part);

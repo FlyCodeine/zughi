@@ -47,12 +47,6 @@ function finish(g: G, ctx: Ctx) {
 
 export const g24: Game = {
   id: "G24", modes: { one: true, many: true }, min: 4, max: 99, options: [],
-  how: [
-    "Esce una frase: chi della compagnia è più probabile che lo faccia?",
-    "Con un solo telefono, al tre indicate tutti insieme. Con un telefono a testa si vota in segreto, anche per sé stessi.",
-    "Il più votato ha quindici secondi per difendersi, se vuole.",
-    "A fine partita: il più nominato, chi non è mai uscito e il veggente che indovina sempre la maggioranza.",
-  ],
   start(g, ctx) {
     g.d = { n: 0, card: "", cands: [], votes: {}, bag: [], won: {}, total: {}, seen: [], seer: {}, out: [], podium: [] } satisfies D;
     next(g, ctx);

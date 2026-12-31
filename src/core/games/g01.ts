@@ -22,13 +22,6 @@ const finish = (g: G, village: boolean, reason: string, ctx: Ctx) => {
 
 export const g01: Game = {
   id: "G01", modes: { one: true, many: true }, min: 4, max: 20,
-  how: [
-    "Sedetevi in cerchio e guardatevi in faccia. Dopo le carte i telefoni spariscono.",
-    "Il killer elimina facendo l'occhiolino. Chi lo riceve aspetta cinque secondi, dice che è fuori e tace.",
-    "Se il killer lo fa al complice, il complice ricambia e da lì colpisce anche lui.",
-    "Il detective accusa quando vuole. Killer trovato: vince il villaggio. Complice accusato: vince il killer.",
-    "In quattro si gioca senza complice. Prima di iniziare scegliete un altro segno se qualcuno non riesce a fare l'occhiolino.",
-  ],
   options: [{ id: "pub", label: "Detective dichiarato", help: "Tutti sanno chi è. Comodo alla prima partita.", choices: [{ v: "no", label: "No" }, { v: "si", label: "Sì" }], def: "no" }],
   start(g, ctx) {
     const p = shuffle(g.players, ctx);

@@ -37,12 +37,6 @@ const canCut = (g: G) => { const l = d(g).log.at(-1); return !!l && !l.cut && l.
 
 export const g13: Game = {
   id: "G13", modes: { one: true, many: false }, min: 4, max: 16,
-  how: [
-    "A squadre. Uno suggerisce, i compagni indovinano, un avversario controlla lo schermo con lui.",
-    "In sessanta secondi fate indovinare più parole possibile, senza usare le cinque vietate.",
-    "Vietati anche gesti, versi, rime, traduzioni e pezzi della parola. Indovinata vale 1, violazione toglie 1.",
-    "Tre passi gratuiti a turno. Se non siete d'accordo su un punto, fermate il tempo e decidete a maggioranza.",
-  ],
   options: [{ id: "short", label: "Durata", choices: [{ v: "no", label: "Completa" }, { v: "si", label: "Breve" }], def: "no" }],
   start: setup,
   act(g, _w, a, ctx) {

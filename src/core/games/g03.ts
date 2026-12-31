@@ -65,12 +65,6 @@ const clues = (g: G): Block[] =>
 
 export const g03: Game = {
   id: "G03", modes: { one: true, many: true }, min: 3, max: 12,
-  how: [
-    "Tutti vedono la stessa parola, tranne l'impostore che ha solo un indizio vago.",
-    "A turno ognuno dice una parola collegata. Troppo precisa aiuta l'impostore, troppo vaga ti rende sospetto.",
-    "Fino a cinque persone si fanno tre giri, altrimenti due. Poi si discute e si vota.",
-    "Se votate un innocente vince l'impostore. Se lo scoprite, può ancora salvarsi indovinando la parola.",
-  ],
   options: [
     { id: "rec", label: "Registra gli indizi", help: "Scrivete una parola a turno. Durante la discussione vedrete chi ha detto cosa.", choices: [{ v: "no", label: "No" }, { v: "si", label: "Sì" }], def: "no" },
     { id: "imp", label: "Impostori", choices: [{ v: "1", label: "Uno" }, { v: "2", label: "Due" }], def: "1", when: (n) => n >= 7 && n <= 9 },

@@ -8,7 +8,7 @@ export type DD = { round: number; rounds: number; duels: Duel[]; i: number; pts:
 const d = (g: G) => g.d as DD;
 
 export type Kind = {
-  id: string; max: number; how: string[]; options: OptionDef[];
+  id: string; max: number; options: OptionDef[];
   rounds: (g: G) => number;
   question: (g: G, ctx: Ctx) => string;
   /** Fase preparatoria prima di ogni manche. Quando ha finito chiama `begin`. */
@@ -87,7 +87,7 @@ export function duelGame(k: Kind): Game {
   const votesOf = (n: number) => (n === 1 ? "1 voto" : `${n} voti`);
 
   return {
-    id: k.id, modes: { one: false, many: true }, min: 3, max: k.max, how: k.how, options: k.options,
+    id: k.id, modes: { one: false, many: true }, min: 3, max: k.max, options: k.options,
     start(g, ctx) {
       g.d = { round: 0, rounds: k.rounds(g), duels: [], i: -1, pts: Object.fromEntries(g.players.map((p) => [p, 0])), gain: {}, best: null, big: null, x: {} } satisfies DD;
       round(g, ctx);

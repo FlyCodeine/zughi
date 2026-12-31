@@ -192,13 +192,6 @@ function task(g: G, p: string): Block[] | null {
 
 export const g02: Game = {
   id: "G02", modes: { one: false, many: true }, min: 6, max: 24,
-  how: [
-    "Di notte chiudete tutti gli occhi. Il telefono di chi conduce fa da narratore e chiama i ruoli ad alta voce.",
-    "Quando senti il tuo ruolo apri gli occhi, scegli sul tuo telefono e richiudili.",
-    "All'alba si scopre chi è stato sbranato. Si discute, poi si vota chi mandare al rogo.",
-    "Il villaggio vince eliminando tutti i lupi. I lupi vincono quando sono almeno quanti gli altri.",
-    "Chi è fuori resta muto fino alla fine. I ruoli si scoprono solo al termine.",
-  ],
   options: [
     { id: "wolves", label: "Lupi", choices: [{ v: "auto", label: "Consigliati" }, ...["1", "2", "3", "4", "5", "6"].map((v) => ({ v, label: v }))], def: "auto" },
     { id: "powers", label: "Poteri del villaggio", choices: [{ v: "preset", label: "Consigliati" }, { v: "min", label: "Solo il veggente" }], def: "preset" },

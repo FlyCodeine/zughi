@@ -34,11 +34,6 @@ export function aggregate(yes: number, noes: number): string {
 
 export const g23: Game = {
   id: "G23", modes: { one: true, many: true }, min: 3, max: 99,
-  how: [
-    "Compare una frase. Chi l'ha fatto davvero abbassa un dito.",
-    "Le storie si raccontano solo se ne avete voglia. Passare è sempre gratis.",
-    "In modalità riservata si vede solo quanti l'hanno fatto, mai chi. Servono almeno cinque persone.",
-  ],
   options: [
     { id: "mode", label: "Risposte", help: "Riservate: si vede solo il totale, senza punti.", choices: [{ v: "open", label: "Aperte" }, { v: "secret", label: "Riservate" }], def: "open", when: (n, one) => !one && n >= 5 },
     { id: "len", label: "Frasi", choices: [{ v: "short", label: "10" }, { v: "long", label: "20" }], def: "short" },

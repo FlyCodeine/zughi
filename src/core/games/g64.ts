@@ -26,12 +26,6 @@ const left = (g: G) => g.players.filter((p) => (x(g).ice[p]?.length ?? 0) < ASK)
 
 const kind: Kind = {
   id: "G64", max: 10, seconds: 210,
-  how: [
-    "Prima rispondete a due domande qualsiasi, con frasi normali.",
-    "Poi comincia il colloquio di lavoro: dovete rispondere al selezionatore usando solo parole rubate alle risposte degli altri.",
-    "Componete la risposta toccando le parole, in ordine.",
-    "Le risposte si sfidano a due a due e gli altri votano. Un punto a voto, due in più a chi li prende tutti.",
-  ],
   options: [{ id: "manche", label: "Durata", choices: [{ v: "1", label: "Un colloquio" }, { v: "2", label: "Due colloqui" }], def: "1", help: "Nel secondo le parole cambiano e i punti valgono doppio." }],
   rounds: (g) => Number(g.opts.manche),
   question: (_g, ctx) => ctx.draw("G64-2").text,

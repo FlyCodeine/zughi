@@ -154,12 +154,6 @@ const soundInput = (mean: string, confirm: string): Block => ({ t: "input", k: "
 
 export const g58: Game = {
   id: "G58", modes: { one: false, many: true }, min: 3, max: 8,
-  how: [
-    "Scegliete insieme le prime parole della lingua e date a ognuna un suono. Sì, no, io e sapere ci sono sempre.",
-    "A turno uno fa da maestro: pesca una carta con cinque parole, ne sceglie una in segreto, le dà un suono e la spiega solo nella vostra lingua.",
-    "Per provare dite «io sapere» nella vostra lingua e poi la risposta in italiano. Ogni prova e ogni aiuto costano un segnalino.",
-    "Capita o no, la parola entra nel dizionario. Vincete tutti insieme se capite l'ultima.",
-  ],
   options: [
     { id: "len", label: "Partita", choices: [{ v: "1", label: "Breve" }, { v: "2", label: "Classica" }, { v: "3", label: "Esperta" }], def: "2", help: "Breve: 12 parole di base e 5 lezioni. Classica: 18 e 7. Esperta: 18 e 15, con cinque ere, aiuti più cari e punteggio finale." },
     { id: "time", label: "Tempo per spiegare", choices: [{ v: "180", label: "3 minuti" }, { v: "360", label: "6 minuti" }, { v: "0", label: "Senza limite" }], def: "360" },

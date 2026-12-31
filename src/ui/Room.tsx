@@ -1,11 +1,12 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import QRCode from "qrcode";
 import { GAMES } from "../core/games";
 import { canSpeak, canVibrate, speak, unlockAudio, vibraPref } from "../device/device";
 import { Icon } from "./Art";
-import { GuideSheet } from "./Guide";
+import { GuideSheet, Moves } from "./Guide";
+import { Shelf } from "./Shelf";
 import { Stage } from "./Play";
-import { GameCard, META, Options, READY, Rules } from "./Setup";
+import { META, Options } from "./Setup";
 import { useRoom } from "./useRoom";
 import type { Shown } from "../core/table";
 
@@ -13,6 +14,7 @@ export function Room({ code, first, home }: { code: string; first?: string; home
   const r = useRoom(code);
   const [name, setName] = useState(localStorage.getItem("nome") ?? ""), [help, setHelp] = useState(false);
   const { state, status } = r;
+  useEffect(() => r.clearError(), [state?.view?.phaseId]); // Un avviso vale solo per la fase in cui è nato.
 
   if (status === "missing") return <Notice title="Questo tavolo non esiste" text="La sigla è sbagliata oppure il tavolo è stato chiuso." home={home} />;
   if (status === "removed") return <Notice title="Hai lasciato il tavolo" text="Puoi rientrare con la stessa sigla." home={home} />;
@@ -53,7 +55,7 @@ export function Room({ code, first, home }: { code: string; first?: string; home
           </details>
         </nav>
         <Stage view={v} offset={r.offset} error={r.error?.msg} onAct={(a) => { r.clearError(); r.send(a.k === "again" || a.k === "lobby" ? { t: a.k } : { t: "act", phase: v.phaseId, a }); }} />
-        {help && <GuideSheet gid={v.game} close={() => setHelp(false)} />}
+        {help && <GuideSheet gid={v.game} n={state.seats.filter((s) => s.playing).length || state.seats.length} close={() => setHelp(false)} />}
         {(v.game === "G02" || v.game === "G08") && !v.ended && v.title === "Le carte" && (state.opts.cue !== "voice" ? <Vibra /> : host && <Voice />)}
         {state.paused && host && <div className="dock"><button className="btn main big" onClick={() => r.send({ t: "resume" })}>Riprendi</button></div>}
       </div>
@@ -105,7 +107,6 @@ function Lobby({ s, host, first, send, error }: { s: Shown; host: boolean; first
   const choose = (id: string) => { if (id !== gid) setOpts({}); send({ t: "pick", gid: id }); setRead(undefined); setTimeout(() => picked.current?.scrollIntoView({ block: "start" }), 250); };
   const n = s.seats.filter((x) => x.online).length;
   const g = GAMES[gid];
-  const games = useMemo(() => READY.filter((m) => GAMES[m.id].modes.many), []);
   const why = (id: string) => (n < GAMES[id].min ? `Servono almeno ${GAMES[id].min} persone` : n > GAMES[id].max ? `Al massimo in ${GAMES[id].max}: aprite più tavoli` : undefined);
   const share = async () => {
     try { if (navigator.share) await navigator.share({ title: "Zughi", text: `Tavolo ${s.code}`, url }); else { await navigator.clipboard.writeText(url); setCopied(true); } } catch { /* condivisione chiusa */ }
@@ -131,18 +132,16 @@ function Lobby({ s, host, first, send, error }: { s: Shown; host: boolean; first
         {host && <button className="btn quiet" onClick={() => send({ t: "lock", v: !s.locked })}>{s.locked ? "Riapri gli ingressi" : "Chiudi gli ingressi"}</button>}
       </section>
       {host ? (<>
-        <div><h2>A cosa giocate?</h2><p className="hint">Tocca una carta per leggere come si gioca e sceglierla.</p></div>
-        <div className="deck small">{games.map((m) => <GameCard key={m.id} m={m} why={gid === m.id ? undefined : why(m.id)} on={gid === m.id} onClick={() => setRead(m.id)} />)}</div>
-        {g && <section ref={picked} className="chosen"><h2>{META[gid].title}</h2><Rules gid={gid} /><button className="btn" onClick={() => setRead(gid)}>Leggi la spiegazione completa</button><Options gid={gid} n={n} one={false} value={opts} onChange={setOpts} /></section>}
+        {g && <section ref={picked} className="chosen"><h2>Si gioca a {META[gid].title}</h2><Moves gid={gid} /><button className="btn" onClick={() => setRead(gid)}>Leggi la spiegazione completa</button><Options gid={gid} n={n} one={false} value={opts} onChange={setOpts} /></section>}
+        <Shelf n={n} here title={g ? "Oppure cambiate gioco" : "A cosa giocate?"} sel={gid} onPick={setRead} />
         {error && <p className="hint bad" role="alert">{error}</p>}
         <div className="dock"><button className="btn main big" disabled={!g || !!why(gid)} onClick={() => send({ t: "start", gid, opts })}>{!g ? "Scegliete un gioco" : why(gid) ?? "Date le carte"}</button></div>
       </>) : (<>
-        {g ? <section className="chosen"><h2>Si gioca a {META[gid].title}</h2><Rules gid={gid} /><button className="btn main" onClick={() => setRead(gid)}>Leggi come si gioca</button><p className="hint">Comincia {s.seats.find((p) => p.id === s.host)?.name}, quando siete pronti.</p></section>
+        {g ? <section className="chosen"><h2>Si gioca a {META[gid].title}</h2><Moves gid={gid} /><button className="btn main" onClick={() => setRead(gid)}>Leggi come si gioca</button><p className="hint">Comincia {s.seats.find((p) => p.id === s.host)?.name}, quando siete pronti.</p></section>
           : <p className="say lg">{s.seats.find((p) => p.id === s.host)?.name} sta scegliendo il gioco.</p>}
-        <div><h2>Tutti i giochi</h2><p className="hint">Mentre aspetti, tocca una carta per leggere come si gioca.</p></div>
-        <div className="deck small">{games.map((m) => <GameCard key={m.id} m={m} on={gid === m.id} onClick={() => setRead(m.id)} />)}</div>
+        <Shelf n={n} here title="Intanto dai un'occhiata" sel={gid} onPick={setRead} />
       </>)}
-      {read && <GuideSheet key={read} gid={read} close={() => setRead(undefined)}>{host && <><button className="btn main big" onClick={() => choose(read)}>{read === gid ? "Va bene questo" : "Scegli questo gioco"}</button>{why(read) && <p className="hint">{why(read)}. Al tavolo siete in {n}.</p>}</>}</GuideSheet>}
+      {read && <GuideSheet key={read} gid={read} n={n} close={() => setRead(undefined)}>{host && <><button className="btn main big" onClick={() => choose(read)}>{read === gid ? "Va bene questo" : "Scegli questo gioco"}</button></>}</GuideSheet>}
       <button className="btn quiet" onClick={() => confirm("Lasci il tavolo?") && send({ t: "leave" })}>Lascia il tavolo</button>
     </main>
   );

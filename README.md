@@ -10,17 +10,17 @@ Giochi da fare con gli amici nella stessa stanza. Ognuno usa il proprio telefono
 
 ## I giochi
 
-Trentuno sono giocabili adesso, da 3 a 99 persone:
+Quaranta sono giocabili adesso, da 3 a 99 persone. Dite in quanti siete e il sito mette in cima quelli che rendono meglio, spiega perché un altro è meno adatto e dice chiaramente quando siete troppo pochi.
 
-Killer, Lupi e contadini, Impostore, Infiltrato cieco, Luogo segreto, Il mimetico, Domanda sbagliata, Notte di scambi, Parole vietate, Bigliettini, La bomba, Non ho mai, Chi è più probabile che, Il gregge, Minoranza, Missioni segrete, Sette diverse, Lingua inventata, Palio dei balordi, Telefono disegnato, "Chi, cosa, dove, quando", Battuta pronta, Carte cattive, Magliette orribili, Il colloquio, Falso artista, Sintonia, Dizionario bugiardo, Dadi bugiardi, Il tribunale, Da 1 a 100.
+Killer, Lupi e contadini, Impostore, Infiltrato cieco, Luogo segreto, Il mimetico, Domanda sbagliata, Notte di scambi, Parole vietate, Bigliettini, La bomba, Non ho mai, Chi è più probabile che, Il gregge, Minoranza, Missioni segrete, Sette diverse, Lingua inventata, Palio dei balordi, Telefono disegnato, "Chi, cosa, dove, quando", Battuta pronta, Carte cattive, Magliette orribili, Il colloquio, Falso artista, Sintonia, Dizionario bugiardo, Dadi bugiardi, Il tribunale, Da 1 a 100, Sabotatori, Due stanze, Parole in codice, Una parola sola, Due verità e una bugia, A occhio, Contagio, La talpa, Alibi incrociati.
 
 Sotto ogni gioco c'è scritto a quale gioco si ispira. Zughi non è collegato ai loro editori.
 
-Altri 34 sono già progettati in [docs/SPECIFICA.md](docs/SPECIFICA.md).
+Altri 25 sono già progettati in [docs/SPECIFICA.md](docs/SPECIFICA.md).
 
-| Ogni gioco è spiegato da zero | Di notte il telefono fa da narratore |
+| Ogni gioco si capisce in tre mosse | Di notte il telefono fa da narratore |
 |---|---|
-| ![Spiegazione dell'Impostore](docs/media/spiegazione.jpg) | ![La notte dei Lupi](docs/media/notte.jpg) |
+| ![La spiegazione di Missioni segrete](docs/media/spiegazione.jpg) | ![La notte dei Lupi](docs/media/notte.jpg) |
 
 ## Scelte tecniche
 

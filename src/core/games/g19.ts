@@ -43,12 +43,6 @@ function finish(g: G, ctx: Ctx) {
 
 export const g19: Game = {
   id: "G19", modes: { one: false, many: true }, min: 3, max: 12,
-  how: [
-    "Ognuno scrive una frase assurda. Poi gli album girano.",
-    "Chi riceve una frase la disegna. Chi riceve un disegno scrive che cosa vede. Vedi solo la pagina prima della tua.",
-    "Quando il giro è finito aprite gli album, una pagina alla volta, e scoprite com'è andata a finire.",
-    "Alla fine votate l'album più bello.",
-  ],
   options: [
     { id: "mode", label: "Disegno", choices: [{ v: "normale", label: "Normale" }, { v: "buio", label: "Al buio" }], def: "normale", help: "Al buio: mentre disegni il foglio resta bianco. Il risultato lo vedono solo gli altri." },
     { id: "time", label: "Tempo per disegnare", choices: [{ v: "60", label: "1 minuto" }, { v: "90", label: "1 e mezzo" }, { v: "150", label: "2 e mezzo" }], def: "90" },

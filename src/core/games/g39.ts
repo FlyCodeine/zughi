@@ -44,12 +44,6 @@ const complete = (g: G, p: string) => !!d(g).votes[p] && SIDES.every((s) => d(g)
 
 export const g39: Game = {
   id: "G39", modes: { one: false, many: true }, min: 4, max: 20,
-  how: [
-    "Uno di voi è accusato di qualcosa di ridicolo. Altri due fanno gli avvocati, il resto è la giuria.",
-    "Accusa e difesa parlano poco più di un minuto a testa. Poi l'imputato si difende e la giuria fa due domande.",
-    "Ogni avvocato ha tre parole segrete da infilare nell'arringa senza farsi scoprire.",
-    "La giuria vota e prova a indovinare le parole. Poi i ruoli cambiano.",
-  ],
   options: [
     { id: "n", label: "Cause", choices: [{ v: "1", label: "Una" }, { v: "3", label: "Tre" }, { v: "5", label: "Cinque" }], def: "3" },
     { id: "voce", label: "Usciere", choices: [{ v: "tel", label: "Parla il telefono" }, { v: "noi", label: "In silenzio" }], def: "tel", help: "Il telefono di chi conduce legge l'accusa e dà la parola." },

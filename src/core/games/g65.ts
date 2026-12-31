@@ -40,12 +40,6 @@ const done = (g: G, p: string) => d(g).hand[p].every((c) => c.clue !== null);
 
 export const g65: Game = {
   id: "G65", modes: { one: false, many: true }, min: 3, max: 10, options: [],
-  how: [
-    "Ognuno riceve in segreto un numero da 1 a 100. È vietato dirlo.",
-    "Esce un tema, per esempio «Modi di morire, dal più noioso al più spettacolare». Ognuno dice una cosa che vale quanto il suo numero.",
-    "Discutete e giocate le carte dalla più bassa alla più alta, senza turni.",
-    "Se una carta salta fuori troppo tardi perdete una vita. Tre livelli, tre vite, e si vince o si perde tutti insieme.",
-  ],
   start(g, ctx) {
     g.d = { level: 0, lives: LIVES, hand: {}, pile: [], themes: [], theme: null, lost: [], last: null } satisfies D;
     level(g, ctx);

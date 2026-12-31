@@ -373,7 +373,7 @@
   "ideal": 6,
   "max": 10,
   "time": "10–25",
-  "phones": "1T/TT",
+  "phones": "TT",
   "space": "seduti",
   "voice": "M",
   "phase": "3",
@@ -579,7 +579,7 @@
   "voice": "M",
   "phase": "3",
   "blurb": "Risolvi cinque quiz e identifica chi vi depista.",
-  "family": "gruppi"
+  "family": "ruoli"
  },
  {
   "id": "G41",
@@ -761,7 +761,7 @@
   "voice": "M",
   "phase": "N",
   "blurb": "Due complici devono concordare una storia prima dell’interrogatorio.",
-  "family": "nuovi"
+  "family": "risate"
  },
  {
   "id": "G54",

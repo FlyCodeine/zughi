@@ -50,12 +50,6 @@ function finish(g: G, ctx: Ctx) {
 
 export const g62: Game = {
   id: "G62", modes: { one: false, many: true }, min: 3, max: 10,
-  how: [
-    "Avete sette carte a testa, tutte di cattivo gusto. A ogni turno esce una frase da completare.",
-    "Ognuno gioca in segreto la carta peggiore che ha. Il giudice non gioca.",
-    "Il giudice legge le frasi ad alta voce e sceglie quella che lo fa più ridere, senza sapere di chi è.",
-    "Chi la vince prende un punto, e il giudice cambia. Una volta a partita puoi scrivere tu la carta.",
-  ],
   options: [{ id: "goal", label: "Si vince a", choices: [{ v: "3", label: "3 punti" }, { v: "5", label: "5 punti" }, { v: "7", label: "7 punti" }], def: "5" }],
   start(g, ctx) {
     const all = <T>(v: () => T) => Object.fromEntries(g.players.map((p) => [p, v()]));

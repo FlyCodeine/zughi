@@ -148,12 +148,6 @@ const hands = (g: G, w: Who): Block => {
 
 export const g57: Game = {
   id: "G57", modes: { one: true, many: true }, min: 3, max: 12,
-  how: [
-    "A turno pescate una carta o vi fermate. Con due numeri uguali siete fuori dal giro, a zero punti.",
-    "Il 12 c'è dodici volte, l'11 undici, e così via: più il numero è alto, più è facile che torni.",
-    "Chi si ferma mette al sicuro la somma. Sette numeri diversi valgono 15 punti in più e chiudono il giro.",
-    "Vince chi ha più punti alla fine del giro in cui qualcuno arriva al traguardo.",
-  ],
   options: [
     { id: "goal", label: "Si arriva a", choices: [{ v: "200", label: "200 punti" }, { v: "100", label: "100, più breve" }], def: "200" },
     { id: "risk", label: "Rischio", help: "Prima di pescare, mostra quanto è probabile un doppione.", choices: [{ v: "no", label: "A sensazione" }, { v: "si", label: "Mostra la percentuale" }], def: "no" },

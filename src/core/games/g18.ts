@@ -67,12 +67,6 @@ function next(g: G, ctx: Ctx) {
 
 export const g18: Game = {
   id: "G18", modes: { one: false, many: true }, min: 3, max: 16,
-  how: [
-    "Sul quadrante ci sono due estremi, per esempio «Innocuo» e «Da galera». Uno di voi vede dove sta il bersaglio.",
-    "Dà un indizio solo: qualcosa che secondo lui sta proprio in quel punto.",
-    "I compagni discutono e spostano la lancetta. Più sono vicini, più punti fanno.",
-    "A squadre, gli avversari scommettono se il bersaglio è più a sinistra o più a destra. Si vince a dieci punti.",
-  ],
   options: [{ id: "mode", label: "Come giocate", choices: [{ v: "squadre", label: "A squadre" }, { v: "insieme", label: "Tutti insieme" }], def: "squadre", when: (n) => n >= 4, help: "Tutti insieme: sette carte e un punteggio solo. In tre si gioca sempre così." }],
   start(g, ctx) {
     const p = shuffle(g.players, ctx), solo = g.opts.mode === "insieme" || p.length < 4;

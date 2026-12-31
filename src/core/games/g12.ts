@@ -44,12 +44,6 @@ function verdict(g: G, who: string | null, ctx: Ctx) {
 
 export const g12: Game = {
   id: "G12", modes: { one: false, many: true }, min: 4, max: 10, options: [],
-  how: [
-    "Tutti sanno che cosa disegnare, tranne uno: il falso artista conosce solo la categoria.",
-    "Fate un disegno solo in tutti. A turno, un tratto a testa senza staccare il dito, per due giri.",
-    "Chi sa deve far capire che sa, senza svelare troppo. Il falso artista finge.",
-    "Poi si vota. Se lo beccate ha un'ultima possibilità: se indovina il soggetto vince lo stesso.",
-  ],
   start(g, ctx) {
     const c = ctx.draw("G12");
     g.d = { cat: c.cat, subj: c.text, fake: pick(g.players, ctx), order: shuffle(g.players, ctx), turn: -1, strokes: [], guess: "", caught: false } satisfies D;

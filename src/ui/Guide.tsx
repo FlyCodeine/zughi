@@ -1,28 +1,43 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { BRIEF, fit } from "../content/breve";
 import { GUIDE } from "../content/guide";
 import { GAMES } from "../core/games";
 import { GameArt, Icon } from "./Art";
-import { META, minutes, origin } from "./Setup";
+import { META, origin } from "./Setup";
+import { Facts } from "./Shelf";
 import { createRoom } from "./useRoom";
 
-/** Tutto quello che serve a chi non ha mai giocato: idea, ruoli, svolgimento, vittoria, esempio. */
-export function GuideBody({ gid }: { gid: string }) {
+/** Le tre mosse e il traguardo: basta questo per cominciare. */
+export const Moves = ({ gid }: { gid: string }) => (
+  <div className="moves"><ol>{BRIEF[gid].do.map((s) => <li key={s}>{s}</li>)}</ol><p><Icon name="flag" /><span><strong>Chi vince? </strong>{BRIEF[gid].win}</span></p></div>
+);
+
+/** Il parere sul numero di persone: colore, icona e motivo. */
+function Verdict({ gid, n }: { gid: string; n: number }) {
+  const g = GAMES[gid], [lo, hi] = BRIEF[gid].top, f = fit(gid, n, g.min, g.max), best = `Il massimo è ${lo === hi ? `in ${lo}` : hi === g.max && hi > 20 ? `da ${lo} in su` : `da ${lo} a ${hi}`}.`;
+  return <p className="verdict" data-fit={f.how}><Icon name={f.how === "top" ? "check" : f.how === "ok" ? "warn" : "no"} /><span><strong>{f.how === "top" ? `In ${n} siete perfetti.` : f.how === "ok" ? `In ${n} si può, ma…` : `In ${n} no.`}</strong> {f.why} {f.how !== "top" && best}</span></p>;
+}
+
+const More = ({ title, children }: { title: string; children: ReactNode }) => <details className="more"><summary>{title}</summary><div>{children}</div></details>;
+
+/** Prima l'essenziale, in una schermata. Regole complete, ruoli, punti ed esempio si aprono a richiesta. */
+export function GuideBody({ gid, n }: { gid: string; n: number }) {
   const m = META[gid], g = GAMES[gid], x = GUIDE[gid];
   return (
     <article className="guide">
-      <header><div className="tile"><GameArt id={gid} family={m.family} /></div><div><h1 tabIndex={-1}>{m.title}</h1><p className="hint">{origin(m)}</p></div></header>
+      <header><div className="tile"><GameArt id={gid} family={m.family} /></div><div><h1 tabIndex={-1}>{m.title}</h1><p className="facts"><Facts gid={gid} /><span><Icon name="phone" />{g.modes.one ? (g.modes.many ? "Anche con uno solo" : "Uno per tutti") : "Uno a testa"}</span></p></div></header>
       <p className="lead">{x.idea}</p>
-      <dl className="facts">
-        <div><dt>Giocatori</dt><dd>Da {g.min} a {g.max}</dd></div>
-        <div><dt>Durata</dt><dd>{minutes(m.time)}</dd></div>
-        <div className="wide"><dt>Quanti è meglio essere</dt><dd>{x.best}</dd></div>
-        <div className="wide"><dt>Cosa serve</dt><dd>{x.need}</dd></div>
-      </dl>
-      {x.roles && <section><h2>Chi c'è in gioco</h2><dl className="defs">{x.roles.map((r) => <div key={r.name}><dt>{r.name}</dt><dd>{r.text}</dd></div>)}</dl></section>}
-      <section><h2>Come si gioca</h2><ol className="steps">{x.steps.map((s) => <li key={s}>{s}</li>)}</ol></section>
-      <section><h2>Come si vince</h2><dl className="defs">{x.win.map((w) => <div key={w.who}><dt>{w.who}</dt><dd>{w.how[0].toUpperCase() + w.how.slice(1)}</dd></div>)}</dl></section>
-      <section className="example"><h2>Per esempio</h2><p>{x.example}</p></section>
-      <section><h2>Consigli</h2><ul className="rules">{x.tips.map((t) => <li key={t}>{t}</li>)}</ul></section>
+      {n >= 3 && <Verdict gid={gid} n={n} />}
+      <section><h2>Come si gioca</h2><Moves gid={gid} /></section>
+      {x.samples && <section className="samples"><h2>{x.samples.title}</h2><p className="hint">{x.samples.note}</p><ul>{x.samples.items.map((s) => <li key={s.text}><b>{s.tag}</b><strong>{s.text}</strong><span>{s.how}</span></li>)}</ul></section>}
+      <section className="mores">
+        <More title="Un esempio"><p>{x.example}</p></More>
+        {x.roles && <More title="Chi c'è in gioco"><dl className="defs">{x.roles.map((r) => <div key={r.name}><dt>{r.name}</dt><dd>{r.text}</dd></div>)}</dl></More>}
+        <More title="Regole complete"><ol className="steps">{x.steps.map((s) => <li key={s}>{s}</li>)}</ol></More>
+        <More title="Punti e vittoria"><dl className="defs">{x.win.map((w) => <div key={w.who}><dt>{w.who}</dt><dd>{w.how[0].toUpperCase() + w.how.slice(1)}</dd></div>)}</dl></More>
+        <More title="Cosa serve e consigli"><p>{x.need}</p><p>{x.best}</p><ul className="rules">{x.tips.map((t) => <li key={t}>{t}</li>)}</ul></More>
+      </section>
+      <p className="hint">{origin(m)}</p>
     </article>
   );
 }
@@ -42,9 +57,8 @@ export function GuidePage({ gid, n, one, home, go }: { gid: string; n: number; o
   return (
     <main className="stage setup">
       <nav><button className="btn quiet" onClick={home}><Icon name="back" />Giochi</button></nav>
-      <GuideBody gid={gid} />
+      <GuideBody gid={gid} n={n} />
       <div className="dock stack">
-        {n < g.min && <p className="hint">Avete indicato {n} persone: qui ne servono almeno {g.min}.</p>}
         {err && <p className="hint bad" role="alert">{err}</p>}
         {first ? [single, many] : [many, single]}
       </div>
@@ -53,14 +67,14 @@ export function GuidePage({ gid, n, one, home, go }: { gid: string; n: number; o
 }
 
 /** La stessa spiegazione sopra al tavolo o alla partita, senza lasciarli. */
-export function GuideSheet({ gid, close, children }: { gid: string; close: () => void; children?: ReactNode }) {
+export function GuideSheet({ gid, n, close, children }: { gid: string; n: number; close: () => void; children?: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => { const d = ref.current!; if (!d.open) d.showModal(); d.scrollTop = 0; return () => d.close(); }, []);
   return (
     <dialog ref={ref} className="sheet" aria-label={`Come si gioca a ${META[gid].title}`} onCancel={(e) => { e.preventDefault(); close(); }}>
       <div className="stage setup">
         <nav><button className="btn quiet" onClick={close}><Icon name="back" />Indietro</button></nav>
-        <GuideBody gid={gid} />
+        <GuideBody gid={gid} n={n} />
         {children && <div className="dock stack">{children}</div>}
       </div>
     </dialog>
