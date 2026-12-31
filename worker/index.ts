@@ -47,7 +47,7 @@ export class Room extends DurableObject<Env> {
   async webSocketMessage(ws: WebSocket, raw: string | ArrayBuffer) {
     const s = this.s;
     if (!s) return ws.close(4004, "gone");
-    if (typeof raw !== "string" || raw.length > 8192 || this.flooding(ws)) return ws.close(1008, "limit");
+    if (typeof raw !== "string" || raw.length > 9000 || this.flooding(ws)) return ws.close(1008, "limit");
     const now = Date.now();
     let m: Msg, n: number | undefined;
     try { m = JSON.parse(raw); n = (m as any).n; } catch { return ws.close(1003, "json"); }

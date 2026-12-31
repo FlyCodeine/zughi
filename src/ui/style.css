@@ -18,7 +18,7 @@ h1, h2, h3, p, ul, ol, fieldset, legend { margin: 0; padding: 0; border: 0; }
 h1, h2, h3 { font-family: var(--head); font-weight: 600; line-height: 1.15; text-wrap: balance; }
 h2 { font-size: 1.5rem; } h3 { font-size: 1.125rem; }
 ul, ol { list-style: none; }
-button, input { font: inherit; color: inherit; }
+button, input, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; touch-action: manipulation; }
 button:disabled { cursor: not-allowed; }
 fieldset { min-width: 0; }
@@ -36,7 +36,7 @@ h1:focus { outline: none; }
 .btn:disabled { background: var(--cloth-deep); border-color: var(--line); border-style: dashed; color: var(--on-cloth-soft); }
 .row { display: flex; flex-wrap: wrap; gap: .75rem; }
 .row > .btn { flex: 1 1 9rem; }
-input:not([type="radio"]) { width: 100%; min-height: 48px; padding: .5rem .9rem; border: 2px solid var(--edge); border-radius: var(--r-ctl); background: var(--paper); color: var(--ink); }
+input:not([type="radio"]), textarea { width: 100%; min-height: 48px; padding: .5rem .9rem; border: 2px solid var(--edge); border-radius: var(--r-ctl); background: var(--paper); color: var(--ink); }
 input::placeholder { color: var(--ink-soft); opacity: 1; }
 .hint { font-size: .9375rem; color: var(--on-cloth-soft); }
 .hint.bad { color: var(--bad-on-cloth); font-weight: 700; }
@@ -230,3 +230,29 @@ button.back { min-height: 7rem; }
 .caption { display: flex; align-items: center; gap: .7rem; min-height: 3.4rem; font-weight: 700; font-size: 1.125rem; line-height: 1.3; }
 .die { flex: none; display: grid; place-items: center; width: 2.9rem; height: 2.9rem; border-radius: 10px; background: #fff; color: #10241a; font-family: var(--head); font-size: 1.625rem; }
 .track summary { min-height: 44px; display: flex; align-items: center; font-weight: 700; cursor: pointer; } .track ol { display: grid; gap: .35rem; padding-bottom: .5rem; }
+
+textarea { resize: none; }
+/* Disegni */
+.pic { margin: 0; background: #fff; color: #10241a; border-radius: var(--r-card); overflow: hidden; }
+.pic svg { display: block; width: 100%; height: auto; }
+.pic figcaption { padding: .1rem 1rem 1rem; text-align: center; font-family: var(--head); font-weight: 700; font-size: 1.5rem; line-height: 1.15; text-wrap: balance; overflow-wrap: anywhere; }
+.blocks > .pic { width: 100%; max-width: 26rem; margin-inline: auto; }
+.options.pics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.options.pics .option { flex-direction: column; justify-content: flex-start; padding: .5rem; text-align: center; line-height: 1.2; } .options.pics .option .icon { position: absolute; top: .6rem; right: .6rem; }
+.options.pics .pic { width: 100%; border-radius: 6px; }
+.sketch { display: grid; gap: .7rem; }
+.sheetpad { display: block; width: 100%; max-width: 26rem; margin-inline: auto; aspect-ratio: 1; background: #fff; border-radius: var(--r-card); touch-action: none; user-select: none; -webkit-user-select: none; cursor: crosshair; }
+.inks { display: grid; grid-template-columns: repeat(8, 1fr); gap: .3rem; }
+.inks button { display: grid; place-items: center; min-height: 44px; padding: 0; border: 0; background: none; }
+.inks i { display: grid; place-items: center; width: min(2.3rem, 100%); aspect-ratio: 1; border-radius: 50%; border: 2px solid var(--on-cloth-soft); font-style: normal; font-size: .75rem; font-weight: 800; color: #10241a; }
+.inks [aria-checked="true"] i { outline: 4px solid var(--amber); outline-offset: 2px; }
+.nibs { display: flex; gap: .5rem; }
+.nibs button { flex: 1; display: grid; place-items: center; min-height: 44px; padding: 0 .5rem; border: 2px solid var(--line); border-radius: var(--r-ctl); background: var(--cloth-deep); font-weight: 700; }
+.nibs button[aria-checked="true"] { background: var(--paper); color: var(--ink); } .nibs button:disabled { opacity: .5; } .nibs .nibs button { padding: 0; }
+.nibs i { display: block; border-radius: 50%; background: currentColor; }
+/* Parole da comporre */
+.compose { display: grid; gap: .9rem; }
+.compose .line { display: flex; flex-wrap: wrap; align-content: flex-start; gap: .4rem; min-height: 7rem; padding: .7rem; border-radius: var(--r-card); background: var(--paper); color: var(--ink-soft); }
+.tiles { display: flex; flex-wrap: wrap; gap: .4rem; }
+.compose button.w { min-height: 44px; padding: .3rem .75rem; border: 2px solid var(--line); border-radius: 8px; background: var(--cloth-deep); font-weight: 700; } .compose .line button.w { background: var(--amber); border-color: var(--amber); color: #10241a; }
+.compose .tiles button.w:disabled { opacity: .35; }

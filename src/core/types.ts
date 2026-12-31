@@ -2,15 +2,22 @@
 
 export type Act = { k: string; v?: string };
 
-export type Opt = { id: string; label: string; sub?: string };
+/** `pic` è un disegno, mostrato sopra l'etichetta. */
+export type Opt = { id: string; label: string; sub?: string; pic?: string };
 
 /** I giochi descrivono cosa mostrare con questi blocchi: l'interfaccia non conosce le regole. */
 export type Block =
   | { t: "text"; text: string; size?: "xl" | "lg" | "sm"; tone?: "ok" | "bad" | "warn" }
   | { t: "card"; title: string; body?: string; list?: string[]; label?: string }
   | { t: "grid"; words: string[]; mark?: number; k?: string }
-  | { t: "choose"; k: string; prompt?: string; options: Opt[]; confirm: string; pass?: string; decoy?: boolean }
-  | { t: "input"; k: string; label: string; confirm: string; max: number; help?: string }
+  | { t: "choose"; k: string; /** Una scelta per riga, per confrontare risposte. */ wide?: boolean; prompt?: string; options: Opt[]; confirm: string; pass?: string; decoy?: boolean }
+  /** Con `auto` il testo parte da solo quando scade il tempo; con `long` il campo ha più righe. */
+  | { t: "input"; k: string; label: string; confirm: string; max: number; help?: string; auto?: boolean; long?: boolean }
+  /** Foglio da disegno. Con `blind` chi disegna non vede i propri tratti. */
+  | { t: "draw"; k: string; confirm: string; blind?: boolean }
+  | { t: "pic"; d: string; caption?: string }
+  /** Frase composta toccando le parole. La risposta è l'elenco degli indici, separati da virgole. */
+  | { t: "compose"; k: string; words: string[]; max: number; confirm: string }
   | { t: "buttons"; items: { label: string; act: Act; main?: boolean; ask?: string }[] }
   | { t: "list"; two?: boolean; title?: string; items: { name: string; sub?: string; note?: string; tone?: "ok" | "bad" | "warn" }[] }
   /** Carte scoperte davanti a ognuno. */
@@ -51,6 +58,8 @@ export type Result = {
   points?: Record<string, number>;
   reveal?: { name: string; note?: string; tone?: "ok" | "bad" | "warn" }[];
   log?: string[];
+  /** Contenuti da mostrare subito sotto il risultato. */
+  extra?: Block[];
   void?: boolean;
 };
 

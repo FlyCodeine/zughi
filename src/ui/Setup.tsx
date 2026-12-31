@@ -11,7 +11,7 @@ export const range = (c: { min: number; max: number }) => `${c.min}–${c.max}`;
 export const minutes = (s: string) => (/^[\d–]+$/.test(s) ? `${s} min` : s.replace("/manche", " min a manche").replace("/causa", " min a causa").replace(" gg", " giorni").replace(/ h/g, " ore").replace("1 ore", "1 ora"));
 
 /** Giochi di gruppo che si tramandano, senza un'edizione da citare. */
-const FOLK = new Set(["G01", "G03", "G23", "G24"]);
+const FOLK = new Set(["G01", "G03", "G23", "G24", "G60"]);
 export const origin = (m: Meta) => (m.from ? `Ispirato a “${m.from}”` : FOLK.has(m.id) ? "Gioco tradizionale" : "Gioco di gruppo");
 
 export function GameCard({ m, onClick, why, on }: { m: Meta; onClick?: () => void; why?: string; on?: boolean }) {

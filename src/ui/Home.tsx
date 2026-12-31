@@ -6,7 +6,7 @@ import { GameCard, META, READY, SOON, minutes, origin, range } from "./Setup";
 import { createRoom } from "./useRoom";
 import type { Plan } from "./App";
 
-const FAMILY: Record<string, string> = { ruoli: "Ruoli segreti", parole: "Parole e disegni", compagnia: "Per conoscersi", bluff: "Bluff e intuito", gruppi: "Grandi gruppi", nuovi: "Da provare", tavolo: "Carte, dadi e corse" };
+const FAMILY: Record<string, string> = { risate: "Per ridere forte", ruoli: "Ruoli segreti", parole: "Parole e disegni", compagnia: "Per conoscersi", bluff: "Bluff e intuito", gruppi: "Grandi gruppi", nuovi: "Da provare", tavolo: "Carte, dadi e corse" };
 const longest = (t: string) => Number(t.match(/–(\d+)/)?.[1] ?? 99);
 
 export function Home({ plan, setPlan, go }: { plan: Plan; setPlan: (p: Plan) => void; go: (path: string, gid?: string) => void }) {

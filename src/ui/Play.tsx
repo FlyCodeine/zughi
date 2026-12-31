@@ -1,9 +1,30 @@
-import { useEffect, useId, useRef, useState, type MutableRefObject } from "react";
+import { createContext, useContext, useEffect, useId, useRef, useState, type MutableRefObject } from "react";
 import type { Act, Block, View } from "../core/types";
 import { boomSound, hush, keepAwake, signal, speak, tickSound, unlockAudio, vibraPref } from "../device/device";
 import { Icon } from "./Art";
+import { Compose, Draw, Pic } from "./Draw";
 
 export type OnAct = (a: Act) => void;
+
+/** Fase in corso, per conservare le bozze e inviarle quando scade il tempo. */
+const Phase = createContext<{ id: string; deadline: number | null; offset: MutableRefObject<number> }>({ id: "", deadline: null, offset: { current: 0 } });
+const DRAFT = "bozza";
+/** Tiene la bozza se la pagina si ricarica o la partita va in pausa, e chiama `late` poco prima della scadenza. */
+export function useDraft(k: string, late?: (v: string) => void) {
+  const { id, deadline, offset } = useContext(Phase), key = `${id}|${k}`, latest = useRef(""), call = useRef(late);
+  call.current = late;
+  const [first] = useState(() => { try { const x = JSON.parse(sessionStorage.getItem(DRAFT) ?? "null"); return x?.key === key ? String(x.v) : ""; } catch { return ""; } });
+  useEffect(() => { latest.current = first; }, [first]);
+  const keep = (v: string) => { latest.current = v; try { if (v) sessionStorage.setItem(DRAFT, JSON.stringify({ key, v })); else sessionStorage.removeItem(DRAFT); } catch { /* memoria piena o vietata */ } };
+  useEffect(() => {
+    if (deadline === null) return;
+    const wait = deadline - Date.now() - offset.current - 900;
+    if (wait < 0) return;
+    const t = setTimeout(() => latest.current && call.current?.(latest.current), wait);
+    return () => clearTimeout(t);
+  }, [deadline, id]);
+  return [first, keep] as const;
+}
 
 function Timer({ deadline, offset }: { deadline: number; offset: MutableRefObject<number> }) {
   const left = () => Math.max(0, Math.ceil((deadline - Date.now() - offset.current) / 1000));
@@ -26,10 +47,11 @@ function Choose({ b, onAct }: { b: Extract<Block, { t: "choose" }>; onAct: OnAct
     <fieldset className="choose">
       {b.prompt && <legend>{b.prompt}</legend>}
       {b.options.length > 15 && <label className="field">Cerca un nome<input value={q} onChange={(e) => setQ(e.target.value)} /></label>}
-      <div className={`options${b.options.some((o) => o.sub) ? " wide" : ""}`}>
+      <div className={`options${b.options.some((o) => o.pic) ? " pics" : b.wide || b.options.some((o) => o.sub || o.label.length > 42) ? " wide" : ""}`}>
         {list.map((o) => (
           <label key={o.id} className="option">
             <input type="radio" name={id} checked={sel === o.id} onChange={() => setSel(o.id)} />
+            {o.pic && <Pic d={o.pic} />}
             <span>{o.label}{o.sub && <small>{o.sub}</small>}</span><Icon name="check" />
           </label>
         ))}
@@ -43,11 +65,14 @@ function Choose({ b, onAct }: { b: Extract<Block, { t: "choose" }>; onAct: OnAct
 }
 
 function Input({ b, onAct, error }: { b: Extract<Block, { t: "input" }>; onAct: OnAct; error?: string }) {
-  const [v, set] = useState(""), id = useId();
+  const id = useId(), [first, keep] = useDraft(b.k + b.label, b.auto ? (x) => x.trim() && onAct({ k: b.k, v: x }) : undefined), [v, put] = useState(first);
+  const set = (x: string) => { put(x); keep(x); };
+  const go = () => { if (!v.trim()) return; onAct({ k: b.k, v }); keep(""); };
   return (
-    <form className="field-form" onSubmit={(e) => { e.preventDefault(); if (v.trim()) onAct({ k: b.k, v }); }}>
+    <form className="field-form" onSubmit={(e) => { e.preventDefault(); go(); }}>
       <label htmlFor={id}>{b.label}</label>
-      <input id={id} value={v} onChange={(e) => set(e.target.value)} maxLength={b.max} autoComplete="off" autoCorrect="off" spellCheck={false} enterKeyHint="done" aria-invalid={!!error} aria-describedby={`${id}h`} autoFocus />
+      {b.long ? <textarea id={id} rows={3} value={v} onChange={(e) => set(e.target.value.replace(/\n/g, " "))} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); go(); } }} maxLength={b.max} autoComplete="off" enterKeyHint="done" aria-invalid={!!error} aria-describedby={`${id}h`} autoFocus />
+      : <input id={id} value={v} onChange={(e) => set(e.target.value)} maxLength={b.max} autoComplete="off" autoCorrect="off" spellCheck={false} enterKeyHint="done" aria-invalid={!!error} aria-describedby={`${id}h`} autoFocus />}
       <p id={`${id}h`} className={error ? "hint bad" : "hint"} role={error ? "alert" : undefined}>{error ?? b.help ?? ""}</p>
       <button className="btn main" disabled={!v.trim()}>{b.confirm}</button>
     </form>
@@ -170,6 +195,9 @@ export function Blocks({ blocks, onAct, error }: { blocks: Block[]; onAct: OnAct
       case "grid": return <div key={k} className={`grid16${b.words.every((w) => w.length < 4) ? " pics" : ""}`}>{b.words.map((w, j) => b.k ? <button key={w} onClick={() => onAct({ k: b.k!, v: String(j) })}>{w}</button> : <span key={w}>{w}</span>)}</div>;
       case "choose": return <Choose key={k} b={b} onAct={onAct} />;
       case "input": return <Input key={k} b={b} onAct={onAct} error={error} />;
+      case "draw": return <Draw key="draw" b={b} onAct={onAct} />;
+      case "pic": return <Pic key={k} d={b.d} caption={b.caption} />;
+      case "compose": return <Compose key="compose" b={b} onAct={onAct} />;
       case "hands": return <Hands key={k} b={b} />;
       case "track": return <Track key={k} b={b} />;
       case "clues": return <Clues key={k} b={b} />;
@@ -232,6 +260,7 @@ export function Stage({ view, onAct, offset = still, error }: { view: View; onAc
   const act: OnAct = (a) => { unlockAudio(); if (a.k === "test-sound") return boomSound(); onAct(a); };
   const hasInput = [...view.blocks, ...(view.cover?.hold === false ? view.cover.blocks : [])].some((b) => b.t === "input");
   return (
+    <Phase.Provider value={{ id: view.phaseId, deadline: view.deadline, offset }}>
     <main className="stage" key={view.phaseId}>
       <header><h1 ref={head} tabIndex={-1}>{view.title}</h1>{view.deadline !== null && <Timer deadline={view.deadline} offset={offset} />}</header>
       {view.cover?.first && <Cover c={view.cover} onAct={act} />}
@@ -239,5 +268,6 @@ export function Stage({ view, onAct, offset = still, error }: { view: View; onAc
       {error && !hasInput && <p className="hint bad" role="alert">{error}</p>}
       {view.cover && !view.cover.first && <Cover c={view.cover} onAct={act} error={error} />}
     </main>
+    </Phase.Provider>
   );
 }

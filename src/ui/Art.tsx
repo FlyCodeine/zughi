@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 /** I quattro semi delle carte italiane, uno per famiglia di giochi. */
 export type Suit = "spade" | "bastoni" | "coppe" | "denari";
-export const SUIT: Record<string, Suit> = { ruoli: "spade", parole: "bastoni", compagnia: "coppe", bluff: "denari", gruppi: "denari", nuovi: "denari", tavolo: "denari" };
+export const SUIT: Record<string, Suit> = { risate: "coppe", ruoli: "spade", parole: "bastoni", compagnia: "coppe", bluff: "denari", gruppi: "denari", nuovi: "denari", tavolo: "denari" };
 
 export function SuitArt({ suit }: { suit: Suit }) {
   const ink = "var(--ink)";
@@ -80,6 +80,18 @@ const ART: Record<string, [string, ReactNode]> = {
   G58: ["#f2c79d", <><path d="M8 62 C6 40 10 14 32 5 C54 14 58 40 56 62 Z" fill="#a9754a" /><path d="M20 62 C19 44 22 30 32 25 C42 30 45 44 44 62 Z" fill={K} /><path d="M32 60 C23 60 24 50 30 44 C30 50 34 48 33 41 C41 47 42 60 32 60 Z" fill={A} /><path d="M17 21 L21 16 L24 22 M41 14 V21 M38 17.5 H44 M13 36 A3 3 0 1 0 13.1 36 M49 32 L53 38 M53 32 L49 38" stroke={W} /></>],
   // Traguardo e lumaca in corsa
   G59: ["#ffd3e0", <><path d="M8 4 V34" strokeWidth="3.4" /><path d="M8 5 H36 V21 H8 Z" fill={W} /><path d="M8 5 H15 V10.300 H8 Z M22 5 H29 V10.300 H22 Z M15 10.300 H22 V15.600 H15 Z M29 10.300 H36 V15.600 H29 Z M8 15.600 H15 V21 H8 Z M22 15.600 H29 V21 H22 Z" fill={K} strokeWidth="0" /><path d="M10 58 C10 50 20 50 26 50 H46 C46 42 46 36 51 35 C59 34 60 44 56 52 C54 58 50 59 44 59 Z" fill={A} /><circle cx="30" cy="42" r="14" fill={R} /><path d="M30 42 C30 38 36 39 35 44 C34 49 24 49 23 42 C23 35 32 32 38 37" /><path d="M52 35 L50 26 M56 36 L59 28 M4 46 H10 M2 53 H8" /></>],
+  // Foglio, matita e filo del telefono
+  G19: ["#d9d2f5", <><rect x="7" y="8" width="38" height="46" rx="3" fill={W} transform="rotate(-6 26 31)" /><path d="M15 40 C15 30 23 26 27 32 C31 38 38 34 37 26" stroke={B} strokeWidth="3.4" /><circle cx="20" cy="21" r="3" fill={K} /><circle cx="31" cy="19" r="3" fill={K} /><path d="M38 52 L52 20 L59 23 L45 55 L37 59 Z" fill={A} /><path d="M52 20 L55 13 L62 16 L59 23 Z" fill={R} /><path d="M37 59 L38 52 L45 55 Z" fill={W} /></>],
+  // Foglio piegato a fisarmonica
+  G60: ["#c9ecd2", <><path d="M12 6 H48 L54 19 H18 Z" fill={W} /><path d="M18 19 H54 L46 32 H10 Z" fill={A} /><path d="M10 32 H46 L54 45 H18 Z" fill={W} /><path d="M18 45 H54 L46 58 H10 Z" fill={R} /><path d="M22 12.500 H40 M22 25.500 H38 M20 38.500 H40 M22 51.500 H36" strokeWidth="3" /></>],
+  // Teschio che ride in un fumetto
+  G61: ["#ffd98a", <><path d="M5 6 H59 V46 H34 L22 60 L23 46 H5 Z" fill={W} /><path d="M20 24 C20 14 44 14 44 24 C44 29 42 31 40 32 V38 H24 V32 C22 31 20 29 20 24 Z" fill={K} /><circle cx="27" cy="25" r="3.2" fill={A} stroke="none" /><circle cx="37" cy="25" r="3.2" fill={A} stroke="none" /><path d="M28.500 33 V38 M32 33 V38 M35.500 33 V38" stroke={W} strokeWidth="1.8" /></>],
+  // Una carta nera sopra una bianca, con la bara
+  G62: ["#e6b8b3", <><rect x="28" y="9" width="28" height="42" rx="4" fill={W} transform="rotate(14 42 30)" /><rect x="9" y="10" width="30" height="45" rx="4" fill={K} /><path d="M20 19 H28 L33 28 L28 47 H20 L15 28 Z" fill={R} stroke={W} /><path d="M24 25 V37 M20 29 H28" stroke={W} strokeWidth="2.800" /></>],
+  // Maglietta con una faccia storta
+  G63: ["#bfe4ef", <><path d="M21 7 C25 14 39 14 43 7 L60 17 L54 31 L48 28 V58 H16 V28 L10 31 L4 17 Z" fill={R} /><circle cx="26" cy="28" r="4.500" fill={W} /><circle cx="38" cy="26" r="3" fill={W} /><circle cx="27" cy="29" r="1.200" fill={K} /><circle cx="38" cy="26" r="1" fill={K} /><path d="M23 40 C28 48 34 34 42 42" stroke={W} strokeWidth="3.4" /></>],
+  // Cravatta e valigetta
+  G64: ["#d6dbe2", <><path d="M4 28 H60 V58 H4 Z" fill="#8a5a33" /><path d="M22 28 V20 H42 V28" /><path d="M4 41 H60" /><path d="M27 4 H37 L35 13 L41 42 L32 51 L23 42 L29 13 Z" fill={B} /><path d="M26 25 L38 31 M24.500 34 L39 41" stroke={W} strokeWidth="3" /></>],
 };
 
 /** Il riquadro illustrato di un gioco. Chi non ha ancora un disegno usa il seme della famiglia. */

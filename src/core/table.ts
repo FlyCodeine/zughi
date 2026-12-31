@@ -1,6 +1,8 @@
 import deck from "../content/mazzi.json";
 import extra from "../content/extra.json";
+import { quarta } from "../content/quarta";
 import { seconda } from "../content/seconda";
+import { MAX_DRAW } from "./draw";
 import { GAMES } from "./games";
 import { no, secureInt } from "./kit";
 import { type Act, type Block, type Ctx, type G, type View } from "./types";
@@ -23,7 +25,7 @@ export type Shown = {
   seats: SeatInfo[]; gid: string | null; pick: string | null; opts: Record<string, string>; rounds: number; note?: string; view: View | null;
 };
 
-const CARDS = [...(deck as any[]), ...(extra as any[]), ...seconda];
+const CARDS = [...(deck as any[]), ...(extra as any[]), ...seconda, ...quarta];
 
 export const newTable = (code: string, one: boolean): Table => ({
   code, one, seats: [], host: "", locked: false, gid: null, opts: {}, g: null, scores: {}, rounds: 0, seen: {}, paused: null, nextId: 1,
@@ -140,7 +142,7 @@ export function act(t: Table, seat: string, phase: string, a: Act, ctx: Ctx) {
   if (phase !== phaseId(g!)) no("La fase è già cambiata", "STALE_PHASE");
   if (g!.deadline !== null && ctx.now >= g!.deadline) no("Tempo scaduto", "EXPIRED");
   if (g!.phase === "END") no("La partita è finita");
-  GAMES[g!.id].act(g!, { id: seat, ref: t.one || seat === t.host }, { k: String(a?.k), v: a?.v === undefined ? undefined : String(a.v).slice(0, 300) }, ctx);
+  GAMES[g!.id].act(g!, { id: seat, ref: t.one || seat === t.host }, { k: String(a?.k), v: a?.v === undefined ? undefined : String(a.v).slice(0, a.k === "draw" ? MAX_DRAW : 300) }, ctx);
   settle(t);
 }
 
@@ -174,6 +176,7 @@ function endBlocks(t: Table, ref: boolean): Block[] {
   return [
     { t: "text", text: r.title, size: "xl" },
     { t: "text", text: r.reason },
+    ...(r.extra ?? []),
     ...(ref ? [{ t: "buttons", items: [{ label: "Un'altra partita", act: { k: "again" }, main: true }, { label: "Cambia gioco", act: { k: "lobby" } }] } as Block] : [{ t: "text", text: "Chi conduce può farne partire un'altra.", size: "sm" } as Block]),
     ...(r.reveal?.length ? [{ t: "list", title: "Com'è andata", items: r.reveal } as Block] : []),
     ...(t.rounds > 1 && rank.length ? [{ t: "list", title: `Punti dopo ${t.rounds} partite`, items: rank.map(([p, n]) => ({ name: inTable(p), note: String(n) })) } as Block] : []),
